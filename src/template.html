@@ -63,6 +63,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 #presets{display:flex;gap:.35rem}
 #presets button{font-size:17px;padding:.1em .8em}
 #diff label{display:grid;grid-template-columns:4.6em 1fr 3.6em;gap:.8rem;align-items:center;font-size:14px}
+#diff .gfx{display:flex;gap:.45rem;align-items:center;font-size:14px;margin-top:.25rem}#diff .gfx span{width:4.6em}#diff .gfx button{font-size:16px;padding:.15em .8em}
 #diff output{color:var(--wash);font-size:13px;text-align:right;white-space:nowrap}
 #diff input[type=range]{width:100%;accent-color:var(--zhu);margin:0;height:1.6rem}
 #diff input[type=range]:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
@@ -81,6 +82,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 
 /* 战场 */
 #game{position:relative;height:100%;overflow:hidden;background:#e6dfcc}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:.4rem 1.1rem;align-items:center;flex-wrap:wrap;padding:.3rem .8rem;background:var(--panel);border-bottom:1px solid var(--line)}
 #top .t{font-family:var(--brush);font-size:22px;line-height:1.2;white-space:nowrap}
@@ -120,14 +122,68 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 #btns{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem 0 .1rem;scrollbar-width:thin}
 #btns button{white-space:nowrap;flex:none;padding:.3em .62em}
 #btns .gap{flex:none;width:.6rem;border:0;padding:0;pointer-events:none}
-@media (max-width:720px){
-  #top .sp{margin-left:0;width:100%;justify-content:flex-end}
-  #mini{width:120px;height:76px;bottom:7.6rem}
-  #top .t{font-size:18px}
-  #force{display:none}
-  #obj{top:5.4rem;font-size:12px}
-  #log{top:5.4rem;left:auto;right:.4rem;transform:none;width:50vw;text-align:right}
-  #quote{top:8.6rem;height:38vh}
+/* 触屏布局：顶栏一行；名册条选阵；选中后才展开命令 */
+#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game button{touch-action:manipulation}
+#more{display:contents}
+#selrow{display:flex;gap:.5rem;align-items:flex-start}#selinfo{flex:1;min-width:0}
+.mo,#roster{display:none}
+.mob .mo{display:inline-block}.mob .de,.mob #btns .gap{display:none}
+.mob{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+.mob #top{flex-wrap:nowrap;gap:.6rem;height:48px;padding:0 calc(.5rem + var(--sr)) 0 calc(.7rem + var(--sl))}
+.mob #top .t{font-size:19px}.mob #force{display:none}
+.mob #top .sp{width:auto;margin-left:auto;gap:.3rem}
+.mob #top button{min-width:52px;height:40px;padding:0 .5em;font-size:17px}
+.mob #more{display:none;position:absolute;right:calc(.5rem + var(--sr));top:52px;background:var(--panel);border:1px solid var(--line);padding:.4rem;gap:.4rem;z-index:5}
+.mob #more.open{display:grid}.mob #more button{min-width:92px;height:46px}
+.mob #obj{top:54px;left:calc(.5rem + var(--sl));max-width:min(17rem,62vw);padding:0 .7rem;font-size:13px}
+.mob #obj button{line-height:38px;font-size:18px;min-width:2.2em}.mob #obj ul{margin:0 0 .4rem}
+.mob #mini{top:54px;bottom:auto;right:calc(.5rem + var(--sr));width:114px;height:72px}
+.mob #log{top:98px;left:calc(.5rem + var(--sl));transform:none;width:min(24rem,64vw);text-align:left}
+.mob #obj:not(.shut)~#log{top:176px}
+.mob #log .ln{font-size:13px;line-height:1.5;padding:.1rem .55rem}.mob #log .ln:nth-last-child(n+4){display:none}
+.mob #quote{top:140px;right:calc(.7rem + var(--sr));height:34vh}.mob #qtext{font-size:22px}
+.mob #cmd{bottom:60px;padding:.3rem calc(.5rem + var(--sr)) .35rem calc(.5rem + var(--sl))}
+.mob.nosel #cmd{display:none}
+.mob #selrow{align-items:center;min-height:36px}
+.mob #selinfo{min-height:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mob #selinfo.full{white-space:normal}
+.mob #selinfo b{font-size:18px}
+.mob #bnone{flex:none;width:44px;height:36px;padding:0}
+.mob #btns,.mob .submenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:.3rem;padding:.1rem 0;overflow:visible}
+.mob #btns button,.mob .submenu button{height:46px;padding:0 .1em;font-size:18px;background:var(--paper2);min-width:0}
+.mob .submenu span{grid-column:1/-1;order:-1;font-size:12px;line-height:1.45}
+.mob #cmd:has(.submenu:not([hidden])) #btns{display:none}
+.mob #btns button.on,.mob .submenu button.on{background:var(--ink)}
+@media (hover:none){button:hover{border-color:var(--line)}}
+.mob #roster{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;gap:.3rem;align-items:center;background:var(--panel);border-top:1px solid var(--line);padding:0 var(--sr) 0 calc(.5rem + var(--sl))}
+#roster>button{flex:none;width:46px;height:48px;padding:0;font-size:17px}
+#rlist{flex:1;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;padding:4px .5rem 4px .15rem;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#rlist::-webkit-scrollbar{display:none}
+#rlist button{flex:none;width:44px;height:48px;padding:3px 5px 4px;display:flex;flex-direction:column;justify-content:space-between;background:var(--paper2);touch-action:pan-x}
+#rlist b{font-weight:400;font-size:21px;line-height:27px;background:var(--zhu);color:var(--on-zhu)}
+#rlist s{display:block;height:3px;background:var(--line);text-decoration:none}#rlist i{display:block;height:100%;background:var(--ink)}#rlist .m i{background:var(--zhe)}
+#rlist .low .m i{background:var(--zhu)}#rlist .gen b{box-shadow:inset 0 0 0 1.5px #d9b767}
+#rlist .sel{outline:2.5px solid var(--ink);outline-offset:-1px}#rlist .fight{border-color:var(--zhu);box-shadow:0 0 0 1px var(--zhu)}#rlist .rout{opacity:.4}
+:root[lang="en"] .mob #btns button,:root[lang="en"] .mob .submenu button{font-size:14px;line-height:1.05;white-space:normal}
+:root[lang="en"] #roster>button{font-size:15px}
+:root[lang="en"] .mob #top .t small{display:none}:root[lang="en"] .mob #top button{font-size:15px}
+.land #cmd{left:auto;right:0;bottom:0;width:calc(228px + var(--sr));border-left:1px solid var(--line);padding-left:.4rem;z-index:2}
+.land #btns,.land .submenu{grid-template-columns:repeat(3,1fr)}.land #btns button,.land .submenu button{height:42px;font-size:17px}
+.land:not(.nosel) #roster{right:calc(228px + var(--sr))}
+.land #quote{top:54px;right:calc(136px + var(--sr));height:46vh}
+.land #btns [data-c=form],.land .submenu [data-c=back]{grid-column:1/-1}
+.land #selinfo{white-space:normal;font-size:12px;line-height:1.35}
+@media (max-height:350px){.land:not(.nosel) #mini{display:none}}
+@media (hover:none),(max-width:720px){
+  #title{padding-bottom:6rem}
+  #title h1{font-size:62px}#title .sub{margin:.5em 0 0}
+  #mlist li{padding:.8rem 0}#mlist .acts button,#title .foot button,#presets button,#diff .gfx button{min-height:44px;min-width:64px}
+  #diff input[type=range]{height:2.6rem}#diff label{gap:.6rem}
+  #title svg.mt{height:18vh}
+  #modal{padding:.6rem;padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px))}
+  #mcard{padding:1rem 1.1rem 0;font-size:15px}#mcard h2{font-size:38px}
+  #mbtns{position:sticky;bottom:0;background:var(--paper);padding:.7rem 0 .8rem;margin-top:.8rem;border-top:1px solid var(--line)}
+  #mbtns button{min-height:46px;flex:1 1 auto;padding:.2em .6em}
 }
 
 /* 编辑器 */
@@ -212,6 +268,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
       <label><span data-en="Enemy cunning">敌将谋略</span><input type="range" id="d_wit" min="1" max="3" step="1"><output id="o_wit"></output></label>
       <label><span data-en="Supply time">粮草时限</span><input type="range" id="d_pace" min="70" max="130" step="5"><output id="o_pace"></output></label>
       <label><span data-en="Volume">音量</span><input type="range" id="d_vol" min="0" max="100" step="5"><output id="o_vol"></output></label>
+      <div class="gfx"><span data-en="Graphics">画面</span><button id="g_3d" data-en="3D">立体</button><button id="g_2d" data-en="Flat (saves power)">平面（省电）</button></div>
     </section>
     <div class="foot"><button id="bcodex" data-en="Art of War Primer">兵法要览</button><button id="bpvp" data-en="Online Battle">联机对战</button><button id="bedit" data-en="Campaign Editor">战役编辑器</button><button id="blang" lang="en">English</button><span>知彼知己，百战不殆。</span></div>
   </div>
@@ -223,27 +280,32 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 </section>
 
 <section id="game" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="cv"></canvas>
   <header id="top">
     <span class="t" id="clock"></span>
     <span class="t" id="wx"></span>
     <span id="force"></span>
     <span class="sp">
-      <button id="bsnd">有声</button><button id="bpause">暂停</button><button id="bspeed">快进</button><button id="bhelp" data-en="Primer">兵法</button><button id="bquit" data-en="Withdraw">收兵</button>
+      <button id="bpause">暂停</button><button id="bspeed">快进</button><button id="bmenu" class="mo" data-en="More">更多</button><span id="more"><button id="bsnd">有声</button><button id="bhelp" data-en="Primer">兵法</button><button id="bquit" data-en="Withdraw">收兵</button></span>
     </span>
   </header>
   <aside id="obj"><button id="bobj" aria-label="展开或收起军令" data-en-label="Show or hide orders" data-en="Orders">军令</button><ul id="objlist"></ul></aside>
   <div id="log" aria-live="polite"></div>
   <div id="quote" aria-live="polite"><span id="qtext"></span><span id="qsrc"></span><span id="qen"></span></div>
   <canvas id="mini" width="180" height="114" aria-label="小地图" data-en-label="Minimap"></canvas>
+  <nav id="roster" aria-label="军阵名册" data-en-label="Army roster"><button id="ball" data-en="All">全选</button><button id="bmulti" data-en="Multi">多选</button><div id="rlist"></div></nav>
   <footer id="cmd">
-    <div id="selinfo"></div>
+    <div id="selrow"><div id="selinfo"></div><button id="bnone" class="mo" aria-label="取消选中" data-en-label="Clear selection">✕</button></div>
+    <div id="formmenu" class="submenu" hidden>
+      <button data-c="fang" data-en="Square">方阵</button><button data-c="feng" data-en="Arrowhead">锋矢</button><button data-c="yuan" data-en="Circle">圆阵</button><button data-c="yan" data-en="Wild Goose">雁行</button><button data-c="back" class="mo" data-en="Back">返回</button>
+    </div>
     <div id="tacmenu" class="submenu" hidden>
-      <button data-c="wings" data-en="Double Envelopment">两翼包抄</button><button data-c="rear" data-en="Rear Assault">绕后夹击</button><button data-c="side" data-en="Flanking Attack">侧翼包抄</button>
+      <button data-c="wings" data-en="Double Envelopment">两翼包抄</button><button data-c="rear" data-en="Rear Assault">绕后夹击</button><button data-c="side" data-en="Flanking Attack">侧翼包抄</button><button data-c="back" class="mo" data-en="Back">返回</button>
       <span data-en="Pick one, then click an enemy. A single unit splits itself; with several, the nearest becomes the front.">选一种，再点选敌军。单阵自动分兵；多阵则最近者为前军。</span>
     </div>
-    <div id="siegemenu" hidden>
-      <button data-c="ram" data-en="Ram">冲车</button><button data-c="ladder" data-en="Ladders">云梯</button><button data-c="cata" data-en="Trebuchet">发石车</button><button data-c="nogear" data-en="Drop Engine">弃器</button>
+    <div id="siegemenu" class="submenu" hidden>
+      <button data-c="ram" data-en="Ram">冲车</button><button data-c="ladder" data-en="Ladders">云梯</button><button data-c="cata" data-en="Trebuchet">发石车</button><button data-c="nogear" data-en="Drop Engine">弃器</button><button data-c="back" class="mo" data-en="Back">返回</button>
       <span data-en="Rams break gates, ladders scale walls, trebuchets batter walls and towers from afar. Units must stand still to build.">冲车撞门，云梯翻墙，发石车远轰城垣、箭楼。造器须原地停驻。</span>
     </div>
     <div id="btns">
@@ -256,13 +318,14 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
       <button data-c="build" data-en="Tower&lt;kbd&gt;B&lt;/kbd&gt;">筑楼<kbd>B</kbd></button>
       <button data-c="siege" data-en="Siege&lt;kbd&gt;E&lt;/kbd&gt;">攻城器<kbd>E</kbd></button>
       <button data-c="tac" data-en="Tactics&lt;kbd&gt;T&lt;/kbd&gt;">战术<kbd>T</kbd></button>
+      <button data-c="form" class="mo" data-en="Formation">阵形</button>
       <span class="gap"></span>
-      <button data-c="fang" data-en="Square&lt;kbd&gt;1&lt;/kbd&gt;">方阵<kbd>1</kbd></button>
-      <button data-c="feng" data-en="Arrowhead&lt;kbd&gt;2&lt;/kbd&gt;">锋矢阵<kbd>2</kbd></button>
-      <button data-c="yuan" data-en="Circle&lt;kbd&gt;3&lt;/kbd&gt;">圆阵<kbd>3</kbd></button>
-      <button data-c="yan" data-en="Wild Goose&lt;kbd&gt;4&lt;/kbd&gt;">雁行阵<kbd>4</kbd></button>
+      <button class="de" data-c="fang" data-en="Square&lt;kbd&gt;1&lt;/kbd&gt;">方阵<kbd>1</kbd></button>
+      <button class="de" data-c="feng" data-en="Arrowhead&lt;kbd&gt;2&lt;/kbd&gt;">锋矢阵<kbd>2</kbd></button>
+      <button class="de" data-c="yuan" data-en="Circle&lt;kbd&gt;3&lt;/kbd&gt;">圆阵<kbd>3</kbd></button>
+      <button class="de" data-c="yan" data-en="Wild Goose&lt;kbd&gt;4&lt;/kbd&gt;">雁行阵<kbd>4</kbd></button>
       <span class="gap"></span>
-      <button data-c="all" data-en="All&lt;kbd&gt;Q&lt;/kbd&gt;">全选<kbd>Q</kbd></button>
+      <button class="de" data-c="all" data-en="All&lt;kbd&gt;Q&lt;/kbd&gt;">全选<kbd>Q</kbd></button>
     </div>
   </footer>
 </section>
@@ -292,7 +355,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
   <h3>号令</h3>
   <table>
     <tr><th>鼠标</th><td>左键点选，拖框多选，双击选同种；右键行军，右键敌阵进攻；滚轮缩放，方向键或 WASD 移动视野。</td></tr>
-    <tr><th>触屏</th><td>轻点军阵选中，轻点地面行军，轻点敌阵进攻；单指拖动视野，双指缩放。</td></tr>
+    <tr><th>触屏</th><td>轻点军阵或下方名册牌选中，轻点地面行军，轻点敌阵进攻；双击选同种；长按再拖为框选；单指拖动视野，双指缩放。</td></tr>
     <tr><th>联机对战</th><td>卷首点“联机对战”。一人选战图“开局”，另一人“应战”。在 claude.ai 上用四位战局号；在其他地方（如自己架的网页）则两人互换一次“邀请码”和“回执码”，两台电脑跨网络直接相连。开局者执朱旗，应战者执青旗，各自只看得见自己视野内的敌军；斩敌主将或夺其帅旗者胜。对战中不能暂停、快进。</td></tr>
     <tr><th>画面</th><td>斜俯视的立体战场：山丘、绝壁、城垣、箭楼各有高低，军阵立于其上；高处之物会遮住身后。点选军阵，士卒举兵应声，旌旗翻卷；下令则应“得令”。</td></tr>
     <tr><th>镇守</th><td>原地坚守不追击，所受伤害减少；稍久即成“深沟高垒”，不惧冲锋。在林中镇守则为伏兵，敌不能察，暴起一击威力倍增。</td></tr>
@@ -341,7 +404,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
   <h3>Orders</h3>
   <table>
     <tr><th>Mouse</th><td>Left-click to select, drag a box for several, double-click to select every unit of that kind. Right-click ground to march, right-click an enemy to attack. Wheel to zoom; arrow keys or WASD to pan.</td></tr>
-    <tr><th>Touch</th><td>Tap a unit to select, tap ground to march, tap an enemy to attack. Drag with one finger to pan, pinch to zoom.</td></tr>
+    <tr><th>Touch</th><td>Tap a unit or its tile in the roster to select, tap ground to march, tap an enemy to attack. Double-tap selects all of that kind; press and hold, then drag, to box-select. Drag with one finger to pan, pinch to zoom.</td></tr>
     <tr><th>Online Battle</th><td>On the title screen press “Online Battle”. One player picks a map and opens a game; the other answers it. On claude.ai you use a four-character game code; elsewhere (on your own hosted page) the two players swap an “invite code” and a “reply code” once, and the two computers connect directly across the internet. The host leads the vermilion banner, the guest the azure; each sees only enemies within their own sight. Kill the enemy general or take their banner to win. Online games cannot be paused or sped up.</td></tr>
     <tr><th>The field</th><td>A raised, oblique view: hills, cliffs, walls and towers have height, and units stand on top of them; tall things hide what lies behind. Selected soldiers raise their weapons and answer “诺”; given an order they reply “得令” (“As you command”).</td></tr>
     <tr><th>Hold</th><td>Stand fast and do not pursue; take less damage. After a while the unit is entrenched and shrugs off charges. Holding in a forest makes an ambush: the enemy cannot see you, and the first strike hits twice as hard.</td></tr>
@@ -386,6 +449,9 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
   </table>
 </template>
 <script type="application/json" id="levels">/*__LEVELS__*/</script>
+<script>
+/*__GL__*/
+</script>
 <script>
 /*__GAME__*/
 </script>

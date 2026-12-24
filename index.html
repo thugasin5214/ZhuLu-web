@@ -63,6 +63,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 #presets{display:flex;gap:.35rem}
 #presets button{font-size:17px;padding:.1em .8em}
 #diff label{display:grid;grid-template-columns:4.6em 1fr 3.6em;gap:.8rem;align-items:center;font-size:14px}
+#diff .gfx{display:flex;gap:.45rem;align-items:center;font-size:14px;margin-top:.25rem}#diff .gfx span{width:4.6em}#diff .gfx button{font-size:16px;padding:.15em .8em}
 #diff output{color:var(--wash);font-size:13px;text-align:right;white-space:nowrap}
 #diff input[type=range]{width:100%;accent-color:var(--zhu);margin:0;height:1.6rem}
 #diff input[type=range]:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
@@ -81,6 +82,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 
 /* 战场 */
 #game{position:relative;height:100%;overflow:hidden;background:#e6dfcc}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:.4rem 1.1rem;align-items:center;flex-wrap:wrap;padding:.3rem .8rem;background:var(--panel);border-bottom:1px solid var(--line)}
 #top .t{font-family:var(--brush);font-size:22px;line-height:1.2;white-space:nowrap}
@@ -120,14 +122,68 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 #btns{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem 0 .1rem;scrollbar-width:thin}
 #btns button{white-space:nowrap;flex:none;padding:.3em .62em}
 #btns .gap{flex:none;width:.6rem;border:0;padding:0;pointer-events:none}
-@media (max-width:720px){
-  #top .sp{margin-left:0;width:100%;justify-content:flex-end}
-  #mini{width:120px;height:76px;bottom:7.6rem}
-  #top .t{font-size:18px}
-  #force{display:none}
-  #obj{top:5.4rem;font-size:12px}
-  #log{top:5.4rem;left:auto;right:.4rem;transform:none;width:50vw;text-align:right}
-  #quote{top:8.6rem;height:38vh}
+/* 触屏布局：顶栏一行；名册条选阵；选中后才展开命令 */
+#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game button{touch-action:manipulation}
+#more{display:contents}
+#selrow{display:flex;gap:.5rem;align-items:flex-start}#selinfo{flex:1;min-width:0}
+.mo,#roster{display:none}
+.mob .mo{display:inline-block}.mob .de,.mob #btns .gap{display:none}
+.mob{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+.mob #top{flex-wrap:nowrap;gap:.6rem;height:48px;padding:0 calc(.5rem + var(--sr)) 0 calc(.7rem + var(--sl))}
+.mob #top .t{font-size:19px}.mob #force{display:none}
+.mob #top .sp{width:auto;margin-left:auto;gap:.3rem}
+.mob #top button{min-width:52px;height:40px;padding:0 .5em;font-size:17px}
+.mob #more{display:none;position:absolute;right:calc(.5rem + var(--sr));top:52px;background:var(--panel);border:1px solid var(--line);padding:.4rem;gap:.4rem;z-index:5}
+.mob #more.open{display:grid}.mob #more button{min-width:92px;height:46px}
+.mob #obj{top:54px;left:calc(.5rem + var(--sl));max-width:min(17rem,62vw);padding:0 .7rem;font-size:13px}
+.mob #obj button{line-height:38px;font-size:18px;min-width:2.2em}.mob #obj ul{margin:0 0 .4rem}
+.mob #mini{top:54px;bottom:auto;right:calc(.5rem + var(--sr));width:114px;height:72px}
+.mob #log{top:98px;left:calc(.5rem + var(--sl));transform:none;width:min(24rem,64vw);text-align:left}
+.mob #obj:not(.shut)~#log{top:176px}
+.mob #log .ln{font-size:13px;line-height:1.5;padding:.1rem .55rem}.mob #log .ln:nth-last-child(n+4){display:none}
+.mob #quote{top:140px;right:calc(.7rem + var(--sr));height:34vh}.mob #qtext{font-size:22px}
+.mob #cmd{bottom:60px;padding:.3rem calc(.5rem + var(--sr)) .35rem calc(.5rem + var(--sl))}
+.mob.nosel #cmd{display:none}
+.mob #selrow{align-items:center;min-height:36px}
+.mob #selinfo{min-height:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mob #selinfo.full{white-space:normal}
+.mob #selinfo b{font-size:18px}
+.mob #bnone{flex:none;width:44px;height:36px;padding:0}
+.mob #btns,.mob .submenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:.3rem;padding:.1rem 0;overflow:visible}
+.mob #btns button,.mob .submenu button{height:46px;padding:0 .1em;font-size:18px;background:var(--paper2);min-width:0}
+.mob .submenu span{grid-column:1/-1;order:-1;font-size:12px;line-height:1.45}
+.mob #cmd:has(.submenu:not([hidden])) #btns{display:none}
+.mob #btns button.on,.mob .submenu button.on{background:var(--ink)}
+@media (hover:none){button:hover{border-color:var(--line)}}
+.mob #roster{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;gap:.3rem;align-items:center;background:var(--panel);border-top:1px solid var(--line);padding:0 var(--sr) 0 calc(.5rem + var(--sl))}
+#roster>button{flex:none;width:46px;height:48px;padding:0;font-size:17px}
+#rlist{flex:1;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;padding:4px .5rem 4px .15rem;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#rlist::-webkit-scrollbar{display:none}
+#rlist button{flex:none;width:44px;height:48px;padding:3px 5px 4px;display:flex;flex-direction:column;justify-content:space-between;background:var(--paper2);touch-action:pan-x}
+#rlist b{font-weight:400;font-size:21px;line-height:27px;background:var(--zhu);color:var(--on-zhu)}
+#rlist s{display:block;height:3px;background:var(--line);text-decoration:none}#rlist i{display:block;height:100%;background:var(--ink)}#rlist .m i{background:var(--zhe)}
+#rlist .low .m i{background:var(--zhu)}#rlist .gen b{box-shadow:inset 0 0 0 1.5px #d9b767}
+#rlist .sel{outline:2.5px solid var(--ink);outline-offset:-1px}#rlist .fight{border-color:var(--zhu);box-shadow:0 0 0 1px var(--zhu)}#rlist .rout{opacity:.4}
+:root[lang="en"] .mob #btns button,:root[lang="en"] .mob .submenu button{font-size:14px;line-height:1.05;white-space:normal}
+:root[lang="en"] #roster>button{font-size:15px}
+:root[lang="en"] .mob #top .t small{display:none}:root[lang="en"] .mob #top button{font-size:15px}
+.land #cmd{left:auto;right:0;bottom:0;width:calc(228px + var(--sr));border-left:1px solid var(--line);padding-left:.4rem;z-index:2}
+.land #btns,.land .submenu{grid-template-columns:repeat(3,1fr)}.land #btns button,.land .submenu button{height:42px;font-size:17px}
+.land:not(.nosel) #roster{right:calc(228px + var(--sr))}
+.land #quote{top:54px;right:calc(136px + var(--sr));height:46vh}
+.land #btns [data-c=form],.land .submenu [data-c=back]{grid-column:1/-1}
+.land #selinfo{white-space:normal;font-size:12px;line-height:1.35}
+@media (max-height:350px){.land:not(.nosel) #mini{display:none}}
+@media (hover:none),(max-width:720px){
+  #title{padding-bottom:6rem}
+  #title h1{font-size:62px}#title .sub{margin:.5em 0 0}
+  #mlist li{padding:.8rem 0}#mlist .acts button,#title .foot button,#presets button,#diff .gfx button{min-height:44px;min-width:64px}
+  #diff input[type=range]{height:2.6rem}#diff label{gap:.6rem}
+  #title svg.mt{height:18vh}
+  #modal{padding:.6rem;padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px))}
+  #mcard{padding:1rem 1.1rem 0;font-size:15px}#mcard h2{font-size:38px}
+  #mbtns{position:sticky;bottom:0;background:var(--paper);padding:.7rem 0 .8rem;margin-top:.8rem;border-top:1px solid var(--line)}
+  #mbtns button{min-height:46px;flex:1 1 auto;padding:.2em .6em}
 }
 
 /* 编辑器 */
@@ -212,6 +268,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
       <label><span data-en="Enemy cunning">敌将谋略</span><input type="range" id="d_wit" min="1" max="3" step="1"><output id="o_wit"></output></label>
       <label><span data-en="Supply time">粮草时限</span><input type="range" id="d_pace" min="70" max="130" step="5"><output id="o_pace"></output></label>
       <label><span data-en="Volume">音量</span><input type="range" id="d_vol" min="0" max="100" step="5"><output id="o_vol"></output></label>
+      <div class="gfx"><span data-en="Graphics">画面</span><button id="g_3d" data-en="3D">立体</button><button id="g_2d" data-en="Flat (saves power)">平面（省电）</button></div>
     </section>
     <div class="foot"><button id="bcodex" data-en="Art of War Primer">兵法要览</button><button id="bpvp" data-en="Online Battle">联机对战</button><button id="bedit" data-en="Campaign Editor">战役编辑器</button><button id="blang" lang="en">English</button><span>知彼知己，百战不殆。</span></div>
   </div>
@@ -223,27 +280,32 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
 </section>
 
 <section id="game" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="cv"></canvas>
   <header id="top">
     <span class="t" id="clock"></span>
     <span class="t" id="wx"></span>
     <span id="force"></span>
     <span class="sp">
-      <button id="bsnd">有声</button><button id="bpause">暂停</button><button id="bspeed">快进</button><button id="bhelp" data-en="Primer">兵法</button><button id="bquit" data-en="Withdraw">收兵</button>
+      <button id="bpause">暂停</button><button id="bspeed">快进</button><button id="bmenu" class="mo" data-en="More">更多</button><span id="more"><button id="bsnd">有声</button><button id="bhelp" data-en="Primer">兵法</button><button id="bquit" data-en="Withdraw">收兵</button></span>
     </span>
   </header>
   <aside id="obj"><button id="bobj" aria-label="展开或收起军令" data-en-label="Show or hide orders" data-en="Orders">军令</button><ul id="objlist"></ul></aside>
   <div id="log" aria-live="polite"></div>
   <div id="quote" aria-live="polite"><span id="qtext"></span><span id="qsrc"></span><span id="qen"></span></div>
   <canvas id="mini" width="180" height="114" aria-label="小地图" data-en-label="Minimap"></canvas>
+  <nav id="roster" aria-label="军阵名册" data-en-label="Army roster"><button id="ball" data-en="All">全选</button><button id="bmulti" data-en="Multi">多选</button><div id="rlist"></div></nav>
   <footer id="cmd">
-    <div id="selinfo"></div>
+    <div id="selrow"><div id="selinfo"></div><button id="bnone" class="mo" aria-label="取消选中" data-en-label="Clear selection">✕</button></div>
+    <div id="formmenu" class="submenu" hidden>
+      <button data-c="fang" data-en="Square">方阵</button><button data-c="feng" data-en="Arrowhead">锋矢</button><button data-c="yuan" data-en="Circle">圆阵</button><button data-c="yan" data-en="Wild Goose">雁行</button><button data-c="back" class="mo" data-en="Back">返回</button>
+    </div>
     <div id="tacmenu" class="submenu" hidden>
-      <button data-c="wings" data-en="Double Envelopment">两翼包抄</button><button data-c="rear" data-en="Rear Assault">绕后夹击</button><button data-c="side" data-en="Flanking Attack">侧翼包抄</button>
+      <button data-c="wings" data-en="Double Envelopment">两翼包抄</button><button data-c="rear" data-en="Rear Assault">绕后夹击</button><button data-c="side" data-en="Flanking Attack">侧翼包抄</button><button data-c="back" class="mo" data-en="Back">返回</button>
       <span data-en="Pick one, then click an enemy. A single unit splits itself; with several, the nearest becomes the front.">选一种，再点选敌军。单阵自动分兵；多阵则最近者为前军。</span>
     </div>
-    <div id="siegemenu" hidden>
-      <button data-c="ram" data-en="Ram">冲车</button><button data-c="ladder" data-en="Ladders">云梯</button><button data-c="cata" data-en="Trebuchet">发石车</button><button data-c="nogear" data-en="Drop Engine">弃器</button>
+    <div id="siegemenu" class="submenu" hidden>
+      <button data-c="ram" data-en="Ram">冲车</button><button data-c="ladder" data-en="Ladders">云梯</button><button data-c="cata" data-en="Trebuchet">发石车</button><button data-c="nogear" data-en="Drop Engine">弃器</button><button data-c="back" class="mo" data-en="Back">返回</button>
       <span data-en="Rams break gates, ladders scale walls, trebuchets batter walls and towers from afar. Units must stand still to build.">冲车撞门，云梯翻墙，发石车远轰城垣、箭楼。造器须原地停驻。</span>
     </div>
     <div id="btns">
@@ -256,13 +318,14 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
       <button data-c="build" data-en="Tower&lt;kbd&gt;B&lt;/kbd&gt;">筑楼<kbd>B</kbd></button>
       <button data-c="siege" data-en="Siege&lt;kbd&gt;E&lt;/kbd&gt;">攻城器<kbd>E</kbd></button>
       <button data-c="tac" data-en="Tactics&lt;kbd&gt;T&lt;/kbd&gt;">战术<kbd>T</kbd></button>
+      <button data-c="form" class="mo" data-en="Formation">阵形</button>
       <span class="gap"></span>
-      <button data-c="fang" data-en="Square&lt;kbd&gt;1&lt;/kbd&gt;">方阵<kbd>1</kbd></button>
-      <button data-c="feng" data-en="Arrowhead&lt;kbd&gt;2&lt;/kbd&gt;">锋矢阵<kbd>2</kbd></button>
-      <button data-c="yuan" data-en="Circle&lt;kbd&gt;3&lt;/kbd&gt;">圆阵<kbd>3</kbd></button>
-      <button data-c="yan" data-en="Wild Goose&lt;kbd&gt;4&lt;/kbd&gt;">雁行阵<kbd>4</kbd></button>
+      <button class="de" data-c="fang" data-en="Square&lt;kbd&gt;1&lt;/kbd&gt;">方阵<kbd>1</kbd></button>
+      <button class="de" data-c="feng" data-en="Arrowhead&lt;kbd&gt;2&lt;/kbd&gt;">锋矢阵<kbd>2</kbd></button>
+      <button class="de" data-c="yuan" data-en="Circle&lt;kbd&gt;3&lt;/kbd&gt;">圆阵<kbd>3</kbd></button>
+      <button class="de" data-c="yan" data-en="Wild Goose&lt;kbd&gt;4&lt;/kbd&gt;">雁行阵<kbd>4</kbd></button>
       <span class="gap"></span>
-      <button data-c="all" data-en="All&lt;kbd&gt;Q&lt;/kbd&gt;">全选<kbd>Q</kbd></button>
+      <button class="de" data-c="all" data-en="All&lt;kbd&gt;Q&lt;/kbd&gt;">全选<kbd>Q</kbd></button>
     </div>
   </footer>
 </section>
@@ -292,7 +355,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
   <h3>号令</h3>
   <table>
     <tr><th>鼠标</th><td>左键点选，拖框多选，双击选同种；右键行军，右键敌阵进攻；滚轮缩放，方向键或 WASD 移动视野。</td></tr>
-    <tr><th>触屏</th><td>轻点军阵选中，轻点地面行军，轻点敌阵进攻；单指拖动视野，双指缩放。</td></tr>
+    <tr><th>触屏</th><td>轻点军阵或下方名册牌选中，轻点地面行军，轻点敌阵进攻；双击选同种；长按再拖为框选；单指拖动视野，双指缩放。</td></tr>
     <tr><th>联机对战</th><td>卷首点“联机对战”。一人选战图“开局”，另一人“应战”。在 claude.ai 上用四位战局号；在其他地方（如自己架的网页）则两人互换一次“邀请码”和“回执码”，两台电脑跨网络直接相连。开局者执朱旗，应战者执青旗，各自只看得见自己视野内的敌军；斩敌主将或夺其帅旗者胜。对战中不能暂停、快进。</td></tr>
     <tr><th>画面</th><td>斜俯视的立体战场：山丘、绝壁、城垣、箭楼各有高低，军阵立于其上；高处之物会遮住身后。点选军阵，士卒举兵应声，旌旗翻卷；下令则应“得令”。</td></tr>
     <tr><th>镇守</th><td>原地坚守不追击，所受伤害减少；稍久即成“深沟高垒”，不惧冲锋。在林中镇守则为伏兵，敌不能察，暴起一击威力倍增。</td></tr>
@@ -341,7 +404,7 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
   <h3>Orders</h3>
   <table>
     <tr><th>Mouse</th><td>Left-click to select, drag a box for several, double-click to select every unit of that kind. Right-click ground to march, right-click an enemy to attack. Wheel to zoom; arrow keys or WASD to pan.</td></tr>
-    <tr><th>Touch</th><td>Tap a unit to select, tap ground to march, tap an enemy to attack. Drag with one finger to pan, pinch to zoom.</td></tr>
+    <tr><th>Touch</th><td>Tap a unit or its tile in the roster to select, tap ground to march, tap an enemy to attack. Double-tap selects all of that kind; press and hold, then drag, to box-select. Drag with one finger to pan, pinch to zoom.</td></tr>
     <tr><th>Online Battle</th><td>On the title screen press “Online Battle”. One player picks a map and opens a game; the other answers it. On claude.ai you use a four-character game code; elsewhere (on your own hosted page) the two players swap an “invite code” and a “reply code” once, and the two computers connect directly across the internet. The host leads the vermilion banner, the guest the azure; each sees only enemies within their own sight. Kill the enemy general or take their banner to win. Online games cannot be paused or sped up.</td></tr>
     <tr><th>The field</th><td>A raised, oblique view: hills, cliffs, walls and towers have height, and units stand on top of them; tall things hide what lies behind. Selected soldiers raise their weapons and answer “诺”; given an order they reply “得令” (“As you command”).</td></tr>
     <tr><th>Hold</th><td>Stand fast and do not pursue; take less damage. After a while the unit is entrenched and shrugs off charges. Holding in a forest makes an ambush: the enemy cannot see you, and the first strike hits twice as hard.</td></tr>
@@ -385,7 +448,499 @@ kbd{font-family:var(--body);font-size:11px;opacity:.55;margin-left:.35em}
     <tr><th>Day, night, weather</th><td>Night and heavy fog shrink sight, hiding distant enemies. Arrows fly farther downwind, shorter into the wind.</td></tr>
   </table>
 </template>
-<script type="application/json" id="levels">[{"id":"julu","name":"破釜","ord":"别传","role":"楚 上将军项羽","line":"渡漳水，断秦军甬道，三日粮尽之前击破王离。","brief":"秦二世三年，王离围赵于巨鹿，章邯筑甬道输粟以济之。诸侯军救赵者十余壁，莫敢纵兵。项羽引兵渡漳水，皆沉船，破釜甑，烧庐舍，持三日粮，以示士卒必死，无一还心。","goals":["夺取并守住“甬道”，断王离军粮","斩王离，或击溃秦军","赶在军粮耗尽之前","项羽不可阵亡"],"tips":["我军只带三日粮，不会再有补给：粮尽则士气日衰，务必速战。","死士（楚军戟兵的精锐）克制秦军战车，让他们顶在前面。","先分兵取西边的甬道：秦军断粮后士气跌落，再合击王离本阵。","北岸渡口有秦军把守，半渡而击的是我军——可先用弩手隔水压制，或从东渡口绕行。"],"winText":"楚战士无不一以当十，呼声动天。九战，绝其甬道，大破之，虏王离。诸侯将入辕门，无不膝行而前，莫敢仰视。","seed":19,"hour0":4,"hourLen":60,"face":{"1":-1.5708,"2":1.5708},"cam":[28,29],"weather":{"type":"sun","wind":-1.5708,"str":1},"draw":[{"op":"river","pts":[[0,27],[14,29],[30,26],[44,28],[59,26]]},{"op":"road","pts":[[28,37],[28,30],[29,22],[31,15],[33,12]]},{"op":"road","pts":[[48,37],[48,30],[47,22],[41,15],[37,12]]},{"op":"road","pts":[[0,9],[14,9],[24,10],[31,11]]},{"op":"hill","x":12,"y":18,"r":4},{"op":"hill","x":52,"y":18,"r":3.5},{"op":"hill","x":21,"y":3,"r":3},{"op":"hill","x":44,"y":33,"r":3},{"op":"forest","x":8,"y":32,"r":3.5},{"op":"forest","x":38,"y":21,"r":3},{"op":"forest","x":52,"y":7,"r":3},{"op":"forest","x":19,"y":15,"r":2.5},{"op":"marsh","x":17,"y":23,"r":2.5}],"camps":[{"x0":29,"y0":7,"x1":40,"y1":14,"side":2}],"points":[{"x":13.5,"y":9.5,"side":2,"name":"甬道","time":10}],"labels":[{"t":"漳水","x":8,"y":25.2,"s":32},{"t":"秦营","x":41.6,"y":8,"s":26},{"t":"甬道","x":18,"y":7.2,"s":22}],"units":[{"side":1,"type":"sishi","n":4000,"x":28,"y":33,"general":true,"name":"项羽亲卫","name_en":"Xiang Yu's Guard"},{"side":1,"type":"sishi","n":5000,"x":25,"y":33},{"side":1,"type":"sishi","n":5000,"x":31,"y":33},{"side":1,"type":"dun","n":4000,"x":30,"y":35},{"side":1,"type":"nu","n":4000,"x":27,"y":35},{"side":1,"type":"qi","n":3500,"x":22,"y":34},{"side":1,"type":"qi","n":3500,"x":34,"y":34},{"side":2,"type":"dun","n":5000,"x":34,"y":10,"general":true,"name":"王离亲卫","ai":{"mode":"stay"},"name_en":"Wang Li's Guard"},{"side":2,"type":"ji","n":6000,"x":31,"y":16,"ai":{"mode":"guard","leash":240}},{"side":2,"type":"ji","n":6000,"x":38,"y":16,"ai":{"mode":"guard","leash":240}},{"side":2,"type":"nu","n":4000,"x":34,"y":13,"ai":{"mode":"stay"}},{"side":2,"type":"che","n":3000,"x":26,"y":13,"tag":"车","ai":{"mode":"guard","leash":320,"pref":"nu"}},{"side":2,"type":"che","n":3000,"x":43,"y":13,"tag":"车","ai":{"mode":"guard","leash":320,"pref":"nu"}},{"side":2,"type":"ji","n":4000,"x":28,"y":23,"ai":{"mode":"guard","leash":160}},{"side":2,"type":"nu","n":3000,"x":30,"y":22,"ai":{"mode":"stay"},"fm":"yan"},{"side":2,"type":"ji","n":3500,"x":14,"y":10,"ai":{"mode":"guard","leash":180}},{"side":2,"type":"ji","n":4000,"x":36,"y":12,"ai":{"mode":"guard","leash":200}}],"unitTypes":{"sishi":{"name":"死士","ch":"死","base":"ji","spd":50,"atk":1.25,"def":0.95,"weapon":"长铍","charge":1.2,"counters":{"qi":1.6,"che":1.8,"dun":0.95},"name_en":"Death-Sworn","weapon_en":"long pike"},"che":{"name":"战车","ch":"车","base":"qi","spd":74,"atk":1.35,"def":1.15,"weapon":"驷马战车","charge":1.25,"counters":{"nu":1.6,"dun":1.3,"ji":0.75,"sishi":0.7},"weakTo":{"ji":1.7},"name_en":"Chariots","weapon_en":"four-horse chariot"}},"grain":[{"side":1,"start":60,"drain":0.11},{"side":2,"start":100,"drain":0.6,"regen":0.05,"cutBy":0}],"events":[{"t":3,"do":"msg","text":"楚军尽渡漳水，沉船破釜，只余三日之粮","kind":"warn","text_en":"Chu has crossed the Zhang, sunk its boats and broken its pots: three days of grain remain"},{"t":100,"do":"spawn","text":"章邯遣军沿甬道来援！","units":[{"side":2,"type":"ji","n":4000,"x":1,"y":9,"ai":{"mode":"assault","point":0}},{"side":2,"type":"qi","n":2500,"x":1,"y":11,"ai":{"mode":"assault","point":0,"pref":"nu"}}],"text_en":"Zhang Han sends troops down the corridor to relieve Wang Li!"},{"t":150,"do":"weather","type":"sun","wind":-1.5708,"str":2,"text":"大南风起，顺风而射者利","text_en":"A strong south wind rises: those who shoot downwind have the edge"}],"triggers":[{"when":{"type":"point","i":0,"side":1},"do":[{"do":"msg","text":"甬道已绝，王离军乏食！","kind":"good","text_en":"The corridor is cut: Wang Li's army goes hungry!"},{"do":"retask","tag":"车","ai":{"mode":"assault","point":0,"pref":"nu"},"text":"秦军战车驰援甬道","text_en":"Qin chariots race to retake the corridor"}]},{"when":{"type":"strength","side":2,"below":50},"do":[{"do":"msg","text":"秦军已折其半，诸侯军在壁上观望","kind":"good","text_en":"Half the Qin army is gone; the allied armies watch from their walls"}]}],"win":[{"type":"dead","side":2},{"type":"strength","side":2,"below":35}],"lose":[{"when":{"type":"grain","side":1,"below":0},"text":"三日粮尽，军心溃散","text_en":"Three days of grain are gone, and the army falls apart"},{"when":{"type":"dead","side":1},"text":"项羽阵亡","text_en":"Xiang Yu has fallen"}],"objectives":[{"text":"断秦军甬道（敌粮 {grain2}）","done":{"type":"point","i":0,"side":1},"text_en":"Cut the Qin corridor (enemy grain {grain2})"},{"text":"斩王离或击溃秦军（敌尚存 {enemy}%）","done":{"type":"dead","side":2},"text_en":"Kill Wang Li or rout the Qin (enemy at {enemy}%)"},{"text":"军粮耗尽之前取胜（军粮 {grain1}）","fail":{"type":"grain","side":1,"below":0},"text_en":"Win before the grain runs out (grain {grain1})"},{"text":"项羽无恙","fail":{"type":"dead","side":1},"text_en":"Xiang Yu unharmed"}],"music":{"scale":"shang","gap":[1.2,3.4],"vol":0.32,"drum":0.34},"sfx":{"horn":[["tone",110,117,1.3,"sawtooth",0.08,0],["tone",165,172,1.3,"sawtooth",0.04,0.04],["tone",55,58,1.3,"sine",0.12,0]]},"en":{"name":"Sink the Boats","ord":"Side Tale","role":"Chu · Supreme General Xiang Yu","line":"Cross the Zhang River, cut the Qin supply corridor, and break Wang Li before your three days of grain run out.","brief":"207 BC. Wang Li besieges Zhao at Julu, fed by grain that Zhang Han ships down a walled supply corridor. More than ten allied armies have come to rescue Zhao, yet none dares to fight. Xiang Yu leads his men across the Zhang River, then sinks the boats, smashes the cooking pots, burns the huts, and carries only three days of grain — to show every soldier there is no way home.","goals":["Seize and hold the Supply Corridor (甬道) to starve Wang Li's army","Kill Wang Li, or rout the Qin army","Before your grain runs out","Xiang Yu must survive"],"tips":["You carry only three days of grain and will get no more: when it runs out morale falls daily. Fight fast.","Death-Sworn (死士, Chu's elite halberdiers) counter Qin chariots — put them in front.","Detach troops to take the corridor in the west first: once Qin is cut off its morale sinks; then converge on Wang Li's main body.","Qin guards the north-bank crossing, so it is you who will be hit halfway across. Pin them with crossbowmen from across the river, or go around by the eastern ford."],"winText":"Every Chu warrior fought as ten, and their war cries shook the heavens. In nine battles they cut the corridor, crushed the Qin and captured Wang Li. When the allied generals came through the camp gate, every one of them advanced on his knees, and none dared look up."}},{"id":"jiangwu","first":true,"name":"讲武","ord":"教习","role":"赵 新拜裨将","line":"校场讲武：行军、统众、变阵、接战、火攻、合击，一一习之。","brief":"秦兵压上党，赵国征发新军。新拜裨将者，先赴邯郸城外校场，习旌旗金鼓之令、四阵进退之法，然后从军长平。校尉在侧，每成一课，即授下一课。","goals":["依校尉教示，逐课习之","击破校场东面的秦军"],"tips":["电脑：左键点选、拖框多选，右键行军或进攻；方向键或 WASD 移动视野，滚轮缩放，中键拖动画面，点小地图可跳转。","手机：轻点军阵选中，轻点地面行军，轻点敌阵进攻；单指拖动画面，双指缩放。","兵种相克：戟克骑，骑克弩，盾克戟与弩。骑兵行军最快，但撞上戟兵吃亏。","其余号令：镇守 G（就地固守，久守成深沟高垒）、止步 X、急行 R（快但耗体力）、分兵 F、合兵 C、筑楼 B、攻城器 E。空格暂停，可随时暂停再下令。","左上角军令一课一勾。忘了要领，可点“收兵”→“军令与献策”重看这些献策。"],"winText":"三军既习，进退有度。《司马法》曰：“天下虽安，忘战必危。”校场讲武已毕，可赴长平。","seed":11,"hour0":4,"hourLen":200,"face":{"1":0,"2":3.1416},"cam":[17,20],"weather":{"type":"sun","wind":0,"str":2},"draw":[{"op":"road","pts":[[0,19],[20,19],[40,18],[59,18]]},{"op":"hill","x":24,"y":9,"r":3.5},{"op":"forest","x":38,"y":28,"r":3.6},{"op":"forest","x":5,"y":31,"r":2.5},{"op":"marsh","x":30,"y":33,"r":2}],"camps":[{"x0":4,"y0":15,"x1":14,"y1":24,"side":1}],"points":[{"x":22,"y":19,"side":1,"name":"将台","time":8}],"labels":[{"t":"校场","x":6,"y":13.5,"s":30},{"t":"南林","x":37,"y":24.2,"s":26}],"units":[{"side":1,"type":"dun","n":3000,"x":10,"y":19,"name":"中军","general":true,"name_en":"Centre"},{"side":1,"type":"ji","n":3000,"x":13,"y":17,"name":"前军","name_en":"Vanguard"},{"side":1,"type":"ji","n":2400,"x":13,"y":21,"name":"左军","name_en":"Left Wing"},{"side":1,"type":"nu","n":2500,"x":8,"y":22,"name":"弩营","name_en":"Crossbow Camp"},{"side":1,"type":"qi","n":2000,"x":8,"y":16,"name":"骑营","name_en":"Horse Camp"},{"side":2,"type":"nu","n":1200,"x":38,"y":28,"name":"伏兵","tag":"伏","ambush":true,"ai":{"mode":"stay"},"name_en":"Ambushers"}],"events":[{"t":0.6,"do":"lesson","title":"第一课　行军","text":"此为讲武校场。先学行军。\n电脑：左键点选一阵，右键点地面，军阵即开往该处。\n手机：轻点军阵选中，再轻点地面。\n视野：方向键或 WASD 移动，滚轮缩放（手机单指拖动、双指缩放），点右下小地图可跳转。\n令“前军”（戟兵）开到东面“将台”旗下。","ok":"领命","title_en":"Lesson 1 · Marching","text_en":"This is the drill ground. First, learn to march.\nMouse: left-click a unit to select it, then right-click the ground and it marches there.\nTouch: tap a unit to select it, then tap the ground.\nView: arrow keys or WASD to pan, mouse wheel to zoom (on touch, drag with one finger and pinch). Click the minimap at bottom-right to jump.\nMarch the Vanguard (halberdiers) to the Command Platform flag (将台) to the east.","ok_en":"Understood"}],"triggers":[{"when":{"type":"near","x":22,"y":19,"r":2.2},"do":[{"do":"flag","name":"一"},{"do":"lesson","title":"第二课　统众","text":"善。一将不能独战，再学统领诸阵。\n按 Q（或下方“全选”）选中全军；也可按住左键拖框圈选多阵；按住 Shift 点选可增减；双击一阵，选中同种全部军阵。\n多阵同时右键一处，会排成方块齐进。\n令全军开到将台。","ok":"领命","title_en":"Lesson 2 · Commanding the Army","text_en":"Well done. One general cannot fight alone — now learn to lead many units.\nPress Q (or the All button) to select your whole army. You can also drag a box around several units, Shift-click to add or remove one, or double-click a unit to select every unit of that kind.\nRight-click one spot with several units selected and they march there in a block.\nBring the whole army to the Command Platform.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"一"},{"type":"used","c":"multi"},{"type":"near","x":22,"y":19,"r":3.5,"n":4}]},"do":[{"do":"flag","name":"二"},{"do":"lesson","title":"第三课　四阵","text":"阵者，兵之形也。选中军阵，按数字键或下方按钮变阵：\n1 方阵：攻守平均，常备之阵，锋矢冲来也能稳住。\n2 锋矢阵：攻击加三成、行军更快，但防御减弱；冲阵破敌用之，最克雁行阵，撞上圆阵则钝。\n3 圆阵：防御加四成，不惧侧背夹击，但行动迟缓；被围或待援时用之。\n4 雁行阵：箭矢杀伤加三成、射程更远；弩手专用之阵。\n选中全军，四阵各变一次。","ok":"领命","title_en":"Lesson 3 · The Four Formations","text_en":"Formation is the shape of an army. Select units and press a number key or the buttons below:\n1 Square: balanced attack and defence; the standard formation, steady even against an Arrowhead charge.\n2 Arrowhead: +30% attack and faster marching, but weaker defence. Use it to smash enemy lines; it crushes the Wild Goose but blunts itself on a Circle.\n3 Circle: +40% defence and immune to flank and rear attacks, but slow. Use it when surrounded or waiting for help.\n4 Wild Goose: +30% missile damage and longer range — the crossbowmen's formation.\nSelect the whole army and try each of the four formations once.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"二"},{"type":"used","c":["fang","feng","yuan","yan"]}]},"do":[{"do":"flag","name":"三"},{"do":"spawn","units":[{"side":2,"type":"ji","n":1500,"x":31,"y":19,"name":"靶阵","tag":"靶","ai":{"mode":"stay"},"name_en":"Target Company"}]},{"do":"lesson","title":"第四课　接战","text":"东面来了一阵敌军（“靶阵”）。\n选中我军，右键点敌阵即进攻（手机：轻点敌阵）。\n兵种相克：戟克骑，骑克弩，盾克戟与弩。靶阵是戟兵，以盾兵当之最好，切莫让骑兵去撞。\n侧背受击的敌阵伤亡、士气损失大增；士气崩溃则溃走。\n击破靶阵。","ok":"领命","title_en":"Lesson 4 · Engaging","text_en":"An enemy unit has appeared to the east: the Target Company (靶阵).\nSelect your troops and right-click the enemy to attack (touch: tap the enemy).\nCounters: halberdiers beat cavalry, cavalry beat crossbowmen, shieldmen beat halberdiers and crossbowmen. The target is halberdiers, so meet them with shieldmen — and keep your cavalry away.\nEnemies hit in the flank or rear take far heavier losses and morale damage; when morale breaks, they rout.\nDestroy the Target Company.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"三"},{"type":"tagDead","tag":"靶"}]},"do":[{"do":"flag","name":"四"},{"do":"lesson","title":"第五课　火攻","text":"斥候报：东南“南林”中藏有伏兵。\n火攻须用弩手：选中弩营，按 V（或“火攻”），再点林地或敌营，即发火箭。弩手须进到射程之内；放过一次火，要二十余息才能再发。\n火借风势：右上角可见风向，今日大西风，火向东烧，人要站在上风。雨天不可火攻。\n令弩营火烧南林。","ok":"领命","title_en":"Lesson 5 · Fire Attack","text_en":"Scouts report an ambush hidden in the South Wood (南林) to the southeast.\nFire needs crossbowmen: select the Crossbow Camp, press V (or the Fire button), then click a forest or enemy camp to loose fire arrows. The crossbowmen must be within range; after each volley it takes over twenty seconds to ready another.\nFire follows the wind: the top-right corner shows the wind. Today a strong west wind blows the fire east, so stand upwind. Fire will not catch in rain.\nHave the Crossbow Camp set the South Wood ablaze.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"四"},{"type":"used","c":"fire"}]},"do":[{"do":"flag","name":"五"},{"do":"spawn","text":"秦军一阵自东而来","units":[{"side":2,"type":"ji","n":3500,"x":46,"y":17,"name":"秦军","tag":"敌","ai":{"mode":"guard","leash":160},"name_en":"Qin Company"}],"text_en":"A Qin unit approaches from the east"},{"do":"lesson","title":"第六课　合击","text":"林火已起。凡战者，以正合，以奇胜。秦军一阵正自东而来。\n选中我军数阵，按 T（或“战术”）选一种，再点敌阵：\n两翼包抄：诸阵分左右两翼夹击。\n绕后夹击：离敌最近的一阵正面镇守，其余绕到敌后。\n侧翼包抄：一阵正面镇守，其余迂回侧翼。\n只选一阵也行，会自动分兵（主将亲卫与不足一千六的军阵不能分）。\n用一次战术，击破秦军。","ok":"领命","title_en":"Lesson 6 · Envelopment","text_en":"The wood is burning. In battle, engage with the orthodox and win with the unexpected. A Qin unit is marching in from the east.\nSelect several of your units, press T (or Tactics), choose one, then click the enemy:\nDouble Envelopment: your units split into left and right wings and strike both sides.\nRear Assault: the unit nearest the enemy pins it from the front while the rest circle behind.\nFlanking Attack: one unit holds the front while the rest wheel onto a flank.\nA single unit works too — it splits itself (a general's guard, or a unit under 1,600 men, cannot split).\nUse one tactic and defeat the Qin.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"五"},{"type":"used","c":"tac"}]},"do":[{"do":"msg","text":"合击之势已成","kind":"good","text_en":"The envelopment is in place"}]}],"win":[{"type":"all","of":[{"type":"flag","name":"五"},{"type":"tagDead","tag":"敌"}]}],"lose":[],"objectives":[{"text":"一　行军：前军开到将台","done":{"type":"flag","name":"一"},"text_en":"Lesson 1 · March: bring the Vanguard to the Command Platform"},{"text":"二　统众：全军齐至将台","done":{"type":"flag","name":"二"},"text_en":"Lesson 2 · Command: bring the whole army to the Command Platform"},{"text":"三　四阵：方、锋矢、圆、雁行各变一次","done":{"type":"flag","name":"三"},"text_en":"Lesson 3 · Formations: try Square, Arrowhead, Circle and Wild Goose"},{"text":"四　接战：击破靶阵","done":{"type":"flag","name":"四"},"text_en":"Lesson 4 · Engage: destroy the Target Company"},{"text":"五　火攻：弩营火烧南林","done":{"type":"flag","name":"五"},"text_en":"Lesson 5 · Fire: burn the South Wood with the Crossbow Camp"},{"text":"六　合击：用一次战术","done":{"type":"used","c":"tac"},"text_en":"Lesson 6 · Envelop: use one tactic"},{"text":"七　击破秦军","done":{"type":"all","of":[{"type":"flag","name":"五"},{"type":"tagDead","tag":"敌"}]},"text_en":"Lesson 7 · Defeat the Qin Company"},{"text":"余课（可选）：镇守、急行、分兵、合兵各试一次","done":{"type":"used","c":["hold","march","split","merge"]},"text_en":"Extra (optional): try Hold, Force March, Split and Merge once each"}],"en":{"name":"Drill Ground","ord":"Training","role":"Zhao · Newly Appointed Lieutenant","line":"On the drill ground, learn to march, command, change formation, engage, burn and envelop — one lesson at a time.","brief":"Qin troops press on Shangdang, and Zhao is raising new levies. As a newly appointed lieutenant you report first to the drill ground outside Handan, to learn the banners and drums and the four formations before marching to Changping. Your instructor stands beside you: finish each lesson and he gives the next.","goals":["Follow the instructor's lessons one by one","Defeat the Qin unit east of the drill ground"],"tips":["Mouse: left-click to select, drag a box for several, right-click to march or attack. Arrow keys or WASD pan the view, wheel zooms, middle-drag pans, click the minimap to jump.","Touch: tap a unit to select, tap ground to march, tap an enemy to attack; drag with one finger to pan, pinch to zoom.","Unit counters: halberdiers beat cavalry, cavalry beat crossbowmen, shieldmen beat halberdiers and crossbowmen. Cavalry are fastest but lose against halberds.","Other orders: Hold G (stand fast; hold long enough to entrench), Stop X, Force March R (fast but tiring), Split F, Merge C, Tower B, Siege E. Space pauses — you can always pause and give orders.","The orders list at top-left ticks off each lesson. Forgot something? Press Withdraw → Orders & Counsel to read these tips again."],"winText":"The army is drilled: it advances and withdraws in good order. As the Sima Fa says, “Though the realm be at peace, to forget war is to court peril.” Your training is done — on to Changping."}},{"id":"pvp-danshui","pvp":true,"name":"丹水对阵","ord":"对战","role":"两军对垒","line":"两军隔丹水对垒，三处浅滩可渡。","brief":"两军隔丹水对垒，各据一垒。水上三处浅滩可渡：中路最近，直通敌垒正门；南北两路稍远，有山林可倚。","goals":["斩敌军主将，或夺其帅旗","保住我军主将与帅旗"],"tips":["半渡而击：敌军涉水时迎头痛击。","垒门两侧箭楼上的弩手居高临下，强攻正门代价不小，可造攻城器，或诱敌出垒。","骑兵走南北两路绕后，专取弩手与落单之敌。","视野之外的敌军是看不见的：山丘上看得远，林中可设伏。"],"winText":"此战告捷。","seed":31,"hour0":5,"hourLen":60,"face":{"1":0,"2":3.1416},"cam":[12,19],"weather":{"type":"sun","wind":0,"str":1},"rows":[".............................~~.............................",".............................~~.............................","...................^^^.......~~.......^^^...................","...................^^^^......~~......^^^^...................",".....f.f.........^^^^^^^.....~~.....^^^^^^^.........f.f.....","....ffff.........^^^^^^^.....~~.....^^^^^^^.........ffff....","....fffff.........^^^^^......~~......^^^^^.........fffff....","....fffff.........^^^^^......~~......^^^^^.........fffff....","...ffffff.........^^^.^......~~......^.^^^.........ffffff...","....fffff.....---------------==---------------.....fffff....","......f.......-..............~~..............-.......f......","..............-.^^...........~~...........^^.-..............","..............-^^^^^.........~~.........^^^^^-..............","..............-^^^^^....f....~~....f....^^^^^-..............","..............-.^^^....fff...~~...fff....^^^.-..............","..............-.^^.....ffff..~~..ffff.....^^.-..............","..............-.......fffff..~~..fffff.......-..............","..............-.........ff...~~...ff.........-..............","..............-..............~~..............-..............","............-----------------==-----------------............","..............-..............~~..............-..............","..............-.........ff...~~...ff.........-..............","..............-........ffff..~~..ffff........-..............","..............-........fff...~~...fff........-..............","..............-.......ffff...~~...ffff.......-..............","..............-........f.....~~.....f........-..............","............^^-..............~~..............-^^............","............^^-^.............~~.............^-^^............",".......f....^^---------------==---------------^^....f.......","....ffff................%%%..~~..%%%................ffff....","....fffff..........^^...%%%%.~~.%%%%...^^..........fffff....","...ffffff..........^^^^^%%%..~~..%%%^^^^^..........ffffff...","...ffffff..........^^^^^.%...~~...%.^^^^^..........ffffff...",".....ffff.........^^^^^^^....~~....^^^^^^^.........ffff.....","...................^^^^^.....~~.....^^^^^...................","...................^^^^^.....~~.....^^^^^...................",".....................^.......~~.......^.....................",".............................~~............................."],"forts":[{"x0":3,"y0":14,"x1":11,"y1":24,"side":1,"gates":[[11,19,1500]]},{"x0":48,"y0":14,"x1":56,"y1":24,"side":2,"gates":[[48,19,1500]]}],"points":[{"x":6.5,"y":19.5,"side":1,"name":"帅旗","time":10},{"x":53.5,"y":19.5,"side":2,"name":"帅旗","time":10}],"labels":[{"t":"丹水","x":31.6,"y":13,"s":30}],"units":[{"type":"dun","n":4000,"x":7,"y":19,"general":true,"hold":true,"side":1,"name":"朱旗主将亲卫","name_en":"Vermilion General’s Guard"},{"type":"dun","n":4000,"x":52,"y":19,"general":true,"hold":true,"side":2,"name":"青旗主将亲卫","name_en":"Azure General’s Guard"},{"type":"nu","n":4000,"x":10,"y":18,"hold":true,"side":1},{"type":"nu","n":4000,"x":49,"y":18,"hold":true,"side":2},{"type":"nu","n":4000,"x":10,"y":20,"hold":true,"side":1},{"type":"nu","n":4000,"x":49,"y":20,"hold":true,"side":2},{"type":"ji","n":5000,"x":14,"y":17,"side":1},{"type":"ji","n":5000,"x":45,"y":17,"side":2},{"type":"ji","n":5000,"x":14,"y":21,"side":1},{"type":"ji","n":5000,"x":45,"y":21,"side":2},{"type":"dun","n":4000,"x":16,"y":19,"side":1},{"type":"dun","n":4000,"x":43,"y":19,"side":2},{"type":"qi","n":3000,"x":13,"y":13,"side":1},{"type":"qi","n":3000,"x":46,"y":13,"side":2},{"type":"qi","n":3000,"x":13,"y":25,"side":1},{"type":"qi","n":3000,"x":46,"y":25,"side":2}],"events":[{"t":240,"do":"weather","type":"rain","wind":0.785,"str":1,"text":"天降大雨，弩弦受潮","text_en":"Heavy rain falls; bowstrings go slack"},{"t":330,"do":"weather","type":"sun","wind":0,"str":1,"text":"雨歇","text_en":"The rain stops"}],"music":{"scale":"yu"},"name_en":"Dan River Standoff","en":{"name":"Dan River Standoff","ord":"Versus","role":"Two armies face off","line":"Two armies face each other across the Dan River; three fords can be crossed.","brief":"Two armies face each other across the Dan River, each holding a fort. Three fords cross the water: the middle one is shortest and leads straight to the enemy's main gate; the northern and southern ones are longer, with hills and woods to lean on.","goals":["Kill the enemy general, or take their banner","Keep your own general and banner"],"tips":["Strike them halfway across: hit enemy troops while they are wading.","Crossbowmen on the towers beside each gate shoot from above, so storming the main gate is costly. Build siege engines, or lure the enemy out.","Send cavalry by the northern and southern fords to get behind the enemy and pick off crossbowmen and stragglers.","You cannot see enemies outside your sight: hills see far, and forests hide ambushes."],"winText":"Victory."}}]</script>
+<script type="application/json" id="levels">[{"id":"julu","name":"破釜","ord":"别传","role":"楚 上将军项羽","line":"渡漳水，断秦军甬道，三日粮尽之前击破王离。","brief":"秦二世三年，王离围赵于巨鹿，章邯筑甬道输粟以济之。诸侯军救赵者十余壁，莫敢纵兵。项羽引兵渡漳水，皆沉船，破釜甑，烧庐舍，持三日粮，以示士卒必死，无一还心。","goals":["夺取并守住“甬道”，断王离军粮","斩王离，或击溃秦军","赶在军粮耗尽之前","项羽不可阵亡"],"tips":["我军只带三日粮，不会再有补给：粮尽则士气日衰，务必速战。","死士（楚军戟兵的精锐）克制秦军战车，让他们顶在前面。","先分兵取西边的甬道：秦军断粮后士气跌落，再合击王离本阵。","北岸渡口有秦军把守，半渡而击的是我军——可先用弩手隔水压制，或从东渡口绕行。"],"winText":"楚战士无不一以当十，呼声动天。九战，绝其甬道，大破之，虏王离。诸侯将入辕门，无不膝行而前，莫敢仰视。","seed":19,"hour0":4,"hourLen":60,"face":{"1":-1.5708,"2":1.5708},"cam":[28,29],"weather":{"type":"sun","wind":-1.5708,"str":1},"draw":[{"op":"river","pts":[[0,27],[14,29],[30,26],[44,28],[59,26]]},{"op":"road","pts":[[28,37],[28,30],[29,22],[31,15],[33,12]]},{"op":"road","pts":[[48,37],[48,30],[47,22],[41,15],[37,12]]},{"op":"road","pts":[[0,9],[14,9],[24,10],[31,11]]},{"op":"hill","x":12,"y":18,"r":4},{"op":"hill","x":52,"y":18,"r":3.5},{"op":"hill","x":21,"y":3,"r":3},{"op":"hill","x":44,"y":33,"r":3},{"op":"forest","x":8,"y":32,"r":3.5},{"op":"forest","x":38,"y":21,"r":3},{"op":"forest","x":52,"y":7,"r":3},{"op":"forest","x":19,"y":15,"r":2.5},{"op":"marsh","x":17,"y":23,"r":2.5}],"camps":[{"x0":29,"y0":7,"x1":40,"y1":14,"side":2}],"points":[{"x":13.5,"y":9.5,"side":2,"name":"甬道","time":10}],"labels":[{"t":"漳水","x":8,"y":25.2,"s":32},{"t":"秦营","x":41.6,"y":8,"s":26},{"t":"甬道","x":18,"y":7.2,"s":22}],"units":[{"side":1,"type":"sishi","n":4000,"x":28,"y":33,"general":true,"name":"项羽亲卫","name_en":"Xiang Yu's Guard"},{"side":1,"type":"sishi","n":5000,"x":25,"y":33},{"side":1,"type":"sishi","n":5000,"x":31,"y":33},{"side":1,"type":"dun","n":4000,"x":30,"y":35},{"side":1,"type":"nu","n":4000,"x":27,"y":35},{"side":1,"type":"qi","n":3500,"x":22,"y":34},{"side":1,"type":"qi","n":3500,"x":34,"y":34},{"side":2,"type":"dun","n":5000,"x":34,"y":10,"general":true,"name":"王离亲卫","ai":{"mode":"stay"},"name_en":"Wang Li's Guard"},{"side":2,"type":"ji","n":6000,"x":31,"y":16,"ai":{"mode":"guard","leash":240}},{"side":2,"type":"ji","n":6000,"x":38,"y":16,"ai":{"mode":"guard","leash":240}},{"side":2,"type":"nu","n":4000,"x":34,"y":13,"ai":{"mode":"stay"}},{"side":2,"type":"che","n":3000,"x":26,"y":13,"tag":"车","ai":{"mode":"guard","leash":320,"pref":"nu"}},{"side":2,"type":"che","n":3000,"x":43,"y":13,"tag":"车","ai":{"mode":"guard","leash":320,"pref":"nu"}},{"side":2,"type":"ji","n":4000,"x":28,"y":23,"ai":{"mode":"guard","leash":160}},{"side":2,"type":"nu","n":3000,"x":30,"y":22,"ai":{"mode":"stay"},"fm":"yan"},{"side":2,"type":"ji","n":3500,"x":14,"y":10,"ai":{"mode":"guard","leash":180}},{"side":2,"type":"ji","n":4000,"x":36,"y":12,"ai":{"mode":"guard","leash":200}}],"unitTypes":{"sishi":{"name":"死士","ch":"死","base":"ji","spd":50,"atk":1.25,"def":0.95,"weapon":"长铍","charge":1.2,"counters":{"qi":1.6,"che":1.8,"dun":0.95},"name_en":"Death-Sworn","weapon_en":"long pike"},"che":{"name":"战车","ch":"车","base":"qi","spd":74,"atk":1.35,"def":1.15,"weapon":"驷马战车","charge":1.25,"counters":{"nu":1.6,"dun":1.3,"ji":0.75,"sishi":0.7},"weakTo":{"ji":1.7},"name_en":"Chariots","weapon_en":"four-horse chariot"}},"grain":[{"side":1,"start":60,"drain":0.11},{"side":2,"start":100,"drain":0.6,"regen":0.05,"cutBy":0}],"events":[{"t":3,"do":"msg","text":"楚军尽渡漳水，沉船破釜，只余三日之粮","kind":"warn","text_en":"Chu has crossed the Zhang, sunk its boats and broken its pots: three days of grain remain"},{"t":100,"do":"spawn","text":"章邯遣军沿甬道来援！","units":[{"side":2,"type":"ji","n":4000,"x":1,"y":9,"ai":{"mode":"assault","point":0}},{"side":2,"type":"qi","n":2500,"x":1,"y":11,"ai":{"mode":"assault","point":0,"pref":"nu"}}],"text_en":"Zhang Han sends troops down the corridor to relieve Wang Li!"},{"t":150,"do":"weather","type":"sun","wind":-1.5708,"str":2,"text":"大南风起，顺风而射者利","text_en":"A strong south wind rises: those who shoot downwind have the edge"}],"triggers":[{"when":{"type":"point","i":0,"side":1},"do":[{"do":"msg","text":"甬道已绝，王离军乏食！","kind":"good","text_en":"The corridor is cut: Wang Li's army goes hungry!"},{"do":"retask","tag":"车","ai":{"mode":"assault","point":0,"pref":"nu"},"text":"秦军战车驰援甬道","text_en":"Qin chariots race to retake the corridor"}]},{"when":{"type":"strength","side":2,"below":50},"do":[{"do":"msg","text":"秦军已折其半，诸侯军在壁上观望","kind":"good","text_en":"Half the Qin army is gone; the allied armies watch from their walls"}]}],"win":[{"type":"dead","side":2},{"type":"strength","side":2,"below":35}],"lose":[{"when":{"type":"grain","side":1,"below":0},"text":"三日粮尽，军心溃散","text_en":"Three days of grain are gone, and the army falls apart"},{"when":{"type":"dead","side":1},"text":"项羽阵亡","text_en":"Xiang Yu has fallen"}],"objectives":[{"text":"断秦军甬道（敌粮 {grain2}）","done":{"type":"point","i":0,"side":1},"text_en":"Cut the Qin corridor (enemy grain {grain2})"},{"text":"斩王离或击溃秦军（敌尚存 {enemy}%）","done":{"type":"dead","side":2},"text_en":"Kill Wang Li or rout the Qin (enemy at {enemy}%)"},{"text":"军粮耗尽之前取胜（军粮 {grain1}）","fail":{"type":"grain","side":1,"below":0},"text_en":"Win before the grain runs out (grain {grain1})"},{"text":"项羽无恙","fail":{"type":"dead","side":1},"text_en":"Xiang Yu unharmed"}],"music":{"scale":"shang","gap":[1.2,3.4],"vol":0.32,"drum":0.34},"sfx":{"horn":[["tone",110,117,1.3,"sawtooth",0.08,0],["tone",165,172,1.3,"sawtooth",0.04,0.04],["tone",55,58,1.3,"sine",0.12,0]]},"en":{"name":"Sink the Boats","ord":"Side Tale","role":"Chu · Supreme General Xiang Yu","line":"Cross the Zhang River, cut the Qin supply corridor, and break Wang Li before your three days of grain run out.","brief":"207 BC. Wang Li besieges Zhao at Julu, fed by grain that Zhang Han ships down a walled supply corridor. More than ten allied armies have come to rescue Zhao, yet none dares to fight. Xiang Yu leads his men across the Zhang River, then sinks the boats, smashes the cooking pots, burns the huts, and carries only three days of grain — to show every soldier there is no way home.","goals":["Seize and hold the Supply Corridor (甬道) to starve Wang Li's army","Kill Wang Li, or rout the Qin army","Before your grain runs out","Xiang Yu must survive"],"tips":["You carry only three days of grain and will get no more: when it runs out morale falls daily. Fight fast.","Death-Sworn (死士, Chu's elite halberdiers) counter Qin chariots — put them in front.","Detach troops to take the corridor in the west first: once Qin is cut off its morale sinks; then converge on Wang Li's main body.","Qin guards the north-bank crossing, so it is you who will be hit halfway across. Pin them with crossbowmen from across the river, or go around by the eastern ford."],"winText":"Every Chu warrior fought as ten, and their war cries shook the heavens. In nine battles they cut the corridor, crushed the Qin and captured Wang Li. When the allied generals came through the camp gate, every one of them advanced on his knees, and none dared look up."}},{"id":"jiangwu","first":true,"name":"讲武","ord":"教习","role":"赵 新拜裨将","line":"校场讲武：行军、统众、变阵、接战、火攻、合击，一一习之。","brief":"秦兵压上党，赵国征发新军。新拜裨将者，先赴邯郸城外校场，习旌旗金鼓之令、四阵进退之法，然后从军长平。校尉在侧，每成一课，即授下一课。","goals":["依校尉教示，逐课习之","击破校场东面的秦军"],"tips":["电脑：左键点选、拖框多选，右键行军或进攻；方向键或 WASD 移动视野，滚轮缩放，中键拖动画面，点小地图可跳转。","手机：轻点军阵或下方名册牌选中，轻点地面行军，轻点敌阵进攻；双击选同种，长按再拖为框选；单指拖动画面，双指缩放。","兵种相克：戟克骑，骑克弩，盾克戟与弩。骑兵行军最快，但撞上戟兵吃亏。","其余号令：镇守 G（就地固守，久守成深沟高垒）、止步 X、急行 R（快但耗体力）、分兵 F、合兵 C、筑楼 B、攻城器 E。空格暂停，可随时暂停再下令。","左上角军令一课一勾。忘了要领，可点“收兵”→“军令与献策”重看这些献策。"],"winText":"三军既习，进退有度。《司马法》曰：“天下虽安，忘战必危。”校场讲武已毕，可赴长平。","seed":11,"hour0":4,"hourLen":200,"face":{"1":0,"2":3.1416},"cam":[17,20],"weather":{"type":"sun","wind":0,"str":2},"draw":[{"op":"road","pts":[[0,19],[20,19],[40,18],[59,18]]},{"op":"hill","x":24,"y":9,"r":3.5},{"op":"forest","x":38,"y":28,"r":3.6},{"op":"forest","x":5,"y":31,"r":2.5},{"op":"marsh","x":30,"y":33,"r":2}],"camps":[{"x0":4,"y0":15,"x1":14,"y1":24,"side":1}],"points":[{"x":22,"y":19,"side":1,"name":"将台","time":8}],"labels":[{"t":"校场","x":6,"y":13.5,"s":30},{"t":"南林","x":37,"y":24.2,"s":26}],"units":[{"side":1,"type":"dun","n":3000,"x":10,"y":19,"name":"中军","general":true,"name_en":"Centre"},{"side":1,"type":"ji","n":3000,"x":13,"y":17,"name":"前军","name_en":"Vanguard"},{"side":1,"type":"ji","n":2400,"x":13,"y":21,"name":"左军","name_en":"Left Wing"},{"side":1,"type":"nu","n":2500,"x":8,"y":22,"name":"弩营","name_en":"Crossbow Camp"},{"side":1,"type":"qi","n":2000,"x":8,"y":16,"name":"骑营","name_en":"Horse Camp"},{"side":2,"type":"nu","n":1200,"x":38,"y":28,"name":"伏兵","tag":"伏","ambush":true,"ai":{"mode":"stay"},"name_en":"Ambushers"}],"events":[{"t":0.6,"do":"lesson","title":"第一课　行军","text":"此为讲武校场。先学行军。\n电脑：左键点选一阵，右键点地面，军阵即开往该处。\n手机：轻点军阵（或下方名册牌）选中，再轻点地面。\n视野：方向键或 WASD 移动，滚轮缩放（手机单指拖动、双指缩放），点小地图可跳转。\n令“前军”（戟兵）开到东面“将台”旗下。","ok":"领命","title_en":"Lesson 1 · Marching","text_en":"This is the drill ground. First, learn to march.\nMouse: left-click a unit to select it, then right-click the ground and it marches there.\nTouch: tap a unit (or its tile in the roster below) to select it, then tap the ground.\nView: arrow keys or WASD to pan, mouse wheel to zoom (on touch, drag with one finger and pinch). Click the minimap at bottom-right to jump.\nMarch the Vanguard (halberdiers) to the Command Platform flag (将台) to the east.","ok_en":"Understood"}],"triggers":[{"when":{"type":"near","x":22,"y":19,"r":2.2},"do":[{"do":"flag","name":"一"},{"do":"lesson","title":"第二课　统众","text":"善。一将不能独战，再学统领诸阵。\n按 Q（或下方“全选”）选中全军；也可按住左键拖框圈选多阵；按住 Shift 点选可增减；双击一阵，选中同种全部军阵。\n多阵同时右键一处，会排成方块齐进。\n令全军开到将台。","ok":"领命","title_en":"Lesson 2 · Commanding the Army","text_en":"Well done. One general cannot fight alone — now learn to lead many units.\nPress Q (or the All button) to select your whole army. You can also drag a box around several units, Shift-click to add or remove one, or double-click a unit to select every unit of that kind.\nRight-click one spot with several units selected and they march there in a block.\nBring the whole army to the Command Platform.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"一"},{"type":"used","c":"multi"},{"type":"near","x":22,"y":19,"r":3.5,"n":4}]},"do":[{"do":"flag","name":"二"},{"do":"lesson","title":"第三课　四阵","text":"阵者，兵之形也。选中军阵，按数字键或下方按钮变阵（手机：先点“阵形”）：\n1 方阵：攻守平均，常备之阵，锋矢冲来也能稳住。\n2 锋矢阵：攻击加三成、行军更快，但防御减弱；冲阵破敌用之，最克雁行阵，撞上圆阵则钝。\n3 圆阵：防御加四成，不惧侧背夹击，但行动迟缓；被围或待援时用之。\n4 雁行阵：箭矢杀伤加三成、射程更远；弩手专用之阵。\n选中全军，四阵各变一次。","ok":"领命","title_en":"Lesson 3 · The Four Formations","text_en":"Formation is the shape of an army. Select units and press a number key or the buttons below:\n1 Square: balanced attack and defence; the standard formation, steady even against an Arrowhead charge.\n2 Arrowhead: +30% attack and faster marching, but weaker defence. Use it to smash enemy lines; it crushes the Wild Goose but blunts itself on a Circle.\n3 Circle: +40% defence and immune to flank and rear attacks, but slow. Use it when surrounded or waiting for help.\n4 Wild Goose: +30% missile damage and longer range — the crossbowmen's formation.\nSelect the whole army and try each of the four formations once.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"二"},{"type":"used","c":["fang","feng","yuan","yan"]}]},"do":[{"do":"flag","name":"三"},{"do":"spawn","units":[{"side":2,"type":"ji","n":1500,"x":31,"y":19,"name":"靶阵","tag":"靶","ai":{"mode":"stay"},"name_en":"Target Company"}]},{"do":"lesson","title":"第四课　接战","text":"东面来了一阵敌军（“靶阵”）。\n选中我军，右键点敌阵即进攻（手机：轻点敌阵）。\n兵种相克：戟克骑，骑克弩，盾克戟与弩。靶阵是戟兵，以盾兵当之最好，切莫让骑兵去撞。\n侧背受击的敌阵伤亡、士气损失大增；士气崩溃则溃走。\n击破靶阵。","ok":"领命","title_en":"Lesson 4 · Engaging","text_en":"An enemy unit has appeared to the east: the Target Company (靶阵).\nSelect your troops and right-click the enemy to attack (touch: tap the enemy).\nCounters: halberdiers beat cavalry, cavalry beat crossbowmen, shieldmen beat halberdiers and crossbowmen. The target is halberdiers, so meet them with shieldmen — and keep your cavalry away.\nEnemies hit in the flank or rear take far heavier losses and morale damage; when morale breaks, they rout.\nDestroy the Target Company.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"三"},{"type":"tagDead","tag":"靶"}]},"do":[{"do":"flag","name":"四"},{"do":"lesson","title":"第五课　火攻","text":"斥候报：东南“南林”中藏有伏兵。\n火攻须用弩手：选中弩营，按 V（或“火攻”），再点林地或敌营，即发火箭。弩手须进到射程之内；放过一次火，要二十余息才能再发。\n火借风势：右上角可见风向，今日大西风，火向东烧，人要站在上风。雨天不可火攻。\n令弩营火烧南林。","ok":"领命","title_en":"Lesson 5 · Fire Attack","text_en":"Scouts report an ambush hidden in the South Wood (南林) to the southeast.\nFire needs crossbowmen: select the Crossbow Camp, press V (or the Fire button), then click a forest or enemy camp to loose fire arrows. The crossbowmen must be within range; after each volley it takes over twenty seconds to ready another.\nFire follows the wind: the top-right corner shows the wind. Today a strong west wind blows the fire east, so stand upwind. Fire will not catch in rain.\nHave the Crossbow Camp set the South Wood ablaze.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"四"},{"type":"used","c":"fire"}]},"do":[{"do":"flag","name":"五"},{"do":"spawn","text":"秦军一阵自东而来","units":[{"side":2,"type":"ji","n":3500,"x":46,"y":17,"name":"秦军","tag":"敌","ai":{"mode":"guard","leash":160},"name_en":"Qin Company"}],"text_en":"A Qin unit approaches from the east"},{"do":"lesson","title":"第六课　合击","text":"林火已起。凡战者，以正合，以奇胜。秦军一阵正自东而来。\n选中我军数阵，按 T（或“战术”）选一种，再点敌阵：\n两翼包抄：诸阵分左右两翼夹击。\n绕后夹击：离敌最近的一阵正面镇守，其余绕到敌后。\n侧翼包抄：一阵正面镇守，其余迂回侧翼。\n只选一阵也行，会自动分兵（主将亲卫与不足一千六的军阵不能分）。\n用一次战术，击破秦军。","ok":"领命","title_en":"Lesson 6 · Envelopment","text_en":"The wood is burning. In battle, engage with the orthodox and win with the unexpected. A Qin unit is marching in from the east.\nSelect several of your units, press T (or Tactics), choose one, then click the enemy:\nDouble Envelopment: your units split into left and right wings and strike both sides.\nRear Assault: the unit nearest the enemy pins it from the front while the rest circle behind.\nFlanking Attack: one unit holds the front while the rest wheel onto a flank.\nA single unit works too — it splits itself (a general's guard, or a unit under 1,600 men, cannot split).\nUse one tactic and defeat the Qin.","ok_en":"Understood"}]},{"when":{"type":"all","of":[{"type":"flag","name":"五"},{"type":"used","c":"tac"}]},"do":[{"do":"msg","text":"合击之势已成","kind":"good","text_en":"The envelopment is in place"}]}],"win":[{"type":"all","of":[{"type":"flag","name":"五"},{"type":"tagDead","tag":"敌"}]}],"lose":[],"objectives":[{"text":"一　行军：前军开到将台","done":{"type":"flag","name":"一"},"text_en":"Lesson 1 · March: bring the Vanguard to the Command Platform"},{"text":"二　统众：全军齐至将台","done":{"type":"flag","name":"二"},"text_en":"Lesson 2 · Command: bring the whole army to the Command Platform"},{"text":"三　四阵：方、锋矢、圆、雁行各变一次","done":{"type":"flag","name":"三"},"text_en":"Lesson 3 · Formations: try Square, Arrowhead, Circle and Wild Goose"},{"text":"四　接战：击破靶阵","done":{"type":"flag","name":"四"},"text_en":"Lesson 4 · Engage: destroy the Target Company"},{"text":"五　火攻：弩营火烧南林","done":{"type":"flag","name":"五"},"text_en":"Lesson 5 · Fire: burn the South Wood with the Crossbow Camp"},{"text":"六　合击：用一次战术","done":{"type":"used","c":"tac"},"text_en":"Lesson 6 · Envelop: use one tactic"},{"text":"七　击破秦军","done":{"type":"all","of":[{"type":"flag","name":"五"},{"type":"tagDead","tag":"敌"}]},"text_en":"Lesson 7 · Defeat the Qin Company"},{"text":"余课（可选）：镇守、急行、分兵、合兵各试一次","done":{"type":"used","c":["hold","march","split","merge"]},"text_en":"Extra (optional): try Hold, Force March, Split and Merge once each"}],"en":{"name":"Drill Ground","ord":"Training","role":"Zhao · Newly Appointed Lieutenant","line":"On the drill ground, learn to march, command, change formation, engage, burn and envelop — one lesson at a time.","brief":"Qin troops press on Shangdang, and Zhao is raising new levies. As a newly appointed lieutenant you report first to the drill ground outside Handan, to learn the banners and drums and the four formations before marching to Changping. Your instructor stands beside you: finish each lesson and he gives the next.","goals":["Follow the instructor's lessons one by one","Defeat the Qin unit east of the drill ground"],"tips":["Mouse: left-click to select, drag a box for several, right-click to march or attack. Arrow keys or WASD pan the view, wheel zooms, middle-drag pans, click the minimap to jump.","Touch: tap a unit or its roster tile to select, tap ground to march, tap an enemy to attack; double-tap for all of a kind, hold and drag to box-select; drag with one finger to pan, pinch to zoom.","Unit counters: halberdiers beat cavalry, cavalry beat crossbowmen, shieldmen beat halberdiers and crossbowmen. Cavalry are fastest but lose against halberds.","Other orders: Hold G (stand fast; hold long enough to entrench), Stop X, Force March R (fast but tiring), Split F, Merge C, Tower B, Siege E. Space pauses — you can always pause and give orders.","The orders list at top-left ticks off each lesson. Forgot something? Press Withdraw → Orders & Counsel to read these tips again."],"winText":"The army is drilled: it advances and withdraws in good order. As the Sima Fa says, “Though the realm be at peace, to forget war is to court peril.” Your training is done — on to Changping."}},{"id":"pvp-danshui","pvp":true,"name":"丹水对阵","ord":"对战","role":"两军对垒","line":"两军隔丹水对垒，三处浅滩可渡。","brief":"两军隔丹水对垒，各据一垒。水上三处浅滩可渡：中路最近，直通敌垒正门；南北两路稍远，有山林可倚。","goals":["斩敌军主将，或夺其帅旗","保住我军主将与帅旗"],"tips":["半渡而击：敌军涉水时迎头痛击。","垒门两侧箭楼上的弩手居高临下，强攻正门代价不小，可造攻城器，或诱敌出垒。","骑兵走南北两路绕后，专取弩手与落单之敌。","视野之外的敌军是看不见的：山丘上看得远，林中可设伏。"],"winText":"此战告捷。","seed":31,"hour0":5,"hourLen":60,"face":{"1":0,"2":3.1416},"cam":[12,19],"weather":{"type":"sun","wind":0,"str":1},"rows":[".............................~~.............................",".............................~~.............................","...................^^^.......~~.......^^^...................","...................^^^^......~~......^^^^...................",".....f.f.........^^^^^^^.....~~.....^^^^^^^.........f.f.....","....ffff.........^^^^^^^.....~~.....^^^^^^^.........ffff....","....fffff.........^^^^^......~~......^^^^^.........fffff....","....fffff.........^^^^^......~~......^^^^^.........fffff....","...ffffff.........^^^.^......~~......^.^^^.........ffffff...","....fffff.....---------------==---------------.....fffff....","......f.......-..............~~..............-.......f......","..............-.^^...........~~...........^^.-..............","..............-^^^^^.........~~.........^^^^^-..............","..............-^^^^^....f....~~....f....^^^^^-..............","..............-.^^^....fff...~~...fff....^^^.-..............","..............-.^^.....ffff..~~..ffff.....^^.-..............","..............-.......fffff..~~..fffff.......-..............","..............-.........ff...~~...ff.........-..............","..............-..............~~..............-..............","............-----------------==-----------------............","..............-..............~~..............-..............","..............-.........ff...~~...ff.........-..............","..............-........ffff..~~..ffff........-..............","..............-........fff...~~...fff........-..............","..............-.......ffff...~~...ffff.......-..............","..............-........f.....~~.....f........-..............","............^^-..............~~..............-^^............","............^^-^.............~~.............^-^^............",".......f....^^---------------==---------------^^....f.......","....ffff................%%%..~~..%%%................ffff....","....fffff..........^^...%%%%.~~.%%%%...^^..........fffff....","...ffffff..........^^^^^%%%..~~..%%%^^^^^..........ffffff...","...ffffff..........^^^^^.%...~~...%.^^^^^..........ffffff...",".....ffff.........^^^^^^^....~~....^^^^^^^.........ffff.....","...................^^^^^.....~~.....^^^^^...................","...................^^^^^.....~~.....^^^^^...................",".....................^.......~~.......^.....................",".............................~~............................."],"forts":[{"x0":3,"y0":14,"x1":11,"y1":24,"side":1,"gates":[[11,19,1500]]},{"x0":48,"y0":14,"x1":56,"y1":24,"side":2,"gates":[[48,19,1500]]}],"points":[{"x":6.5,"y":19.5,"side":1,"name":"帅旗","time":10},{"x":53.5,"y":19.5,"side":2,"name":"帅旗","time":10}],"labels":[{"t":"丹水","x":31.6,"y":13,"s":30}],"units":[{"type":"dun","n":4000,"x":7,"y":19,"general":true,"hold":true,"side":1,"name":"朱旗主将亲卫","name_en":"Vermilion General’s Guard"},{"type":"dun","n":4000,"x":52,"y":19,"general":true,"hold":true,"side":2,"name":"青旗主将亲卫","name_en":"Azure General’s Guard"},{"type":"nu","n":4000,"x":10,"y":18,"hold":true,"side":1},{"type":"nu","n":4000,"x":49,"y":18,"hold":true,"side":2},{"type":"nu","n":4000,"x":10,"y":20,"hold":true,"side":1},{"type":"nu","n":4000,"x":49,"y":20,"hold":true,"side":2},{"type":"ji","n":5000,"x":14,"y":17,"side":1},{"type":"ji","n":5000,"x":45,"y":17,"side":2},{"type":"ji","n":5000,"x":14,"y":21,"side":1},{"type":"ji","n":5000,"x":45,"y":21,"side":2},{"type":"dun","n":4000,"x":16,"y":19,"side":1},{"type":"dun","n":4000,"x":43,"y":19,"side":2},{"type":"qi","n":3000,"x":13,"y":13,"side":1},{"type":"qi","n":3000,"x":46,"y":13,"side":2},{"type":"qi","n":3000,"x":13,"y":25,"side":1},{"type":"qi","n":3000,"x":46,"y":25,"side":2}],"events":[{"t":240,"do":"weather","type":"rain","wind":0.785,"str":1,"text":"天降大雨，弩弦受潮","text_en":"Heavy rain falls; bowstrings go slack"},{"t":330,"do":"weather","type":"sun","wind":0,"str":1,"text":"雨歇","text_en":"The rain stops"}],"music":{"scale":"yu"},"name_en":"Dan River Standoff","en":{"name":"Dan River Standoff","ord":"Versus","role":"Two armies face off","line":"Two armies face each other across the Dan River; three fords can be crossed.","brief":"Two armies face each other across the Dan River, each holding a fort. Three fords cross the water: the middle one is shortest and leads straight to the enemy's main gate; the northern and southern ones are longer, with hills and woods to lean on.","goals":["Kill the enemy general, or take their banner","Keep your own general and banner"],"tips":["Strike them halfway across: hit enemy troops while they are wading.","Crossbowmen on the towers beside each gate shoot from above, so storming the main gate is costly. Build siege engines, or lure the enemy out.","Send cavalry by the northern and southern fords to get behind the enemy and pick off crossbowmen and stragglers.","You cannot see enemies outside your sight: hills see far, and forests hide ambushes."],"winText":"Victory."}}]</script>
+<script>
+/* ====================================================================
+   水墨立体画面（WebGL2，无第三方库）：3D 地形、城垒、水面、日影 + 2D 水墨立绘的兵马树木。
+   坐标：x 向东，y 向南（朝观者），h 向上；单位与引擎一致（一格 = 40）。
+   只管画，不碰规则：引擎每帧把 G 传进来。引擎里 hpx / toWorld / scrOf 在立体画面下改用这里的 h / unproject / project。
+   用法：const g=ZLGL.create(canvas,env); g.load(G); 每帧 g.camera(...); g.draw(G,now);
+   ==================================================================== */
+const ZLGL=(()=>{'use strict';
+const cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const PI=Math.PI,TAU=PI*2;
+const WALL_H=34,TOWER_H=21,WATER=-4,FOV=26*PI/180;
+
+/* ---------- 着色器 ---------- */
+const COMMON=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+uniform sampler2D uNoise,uLight;uniform sampler2DShadow uShadow;
+uniform mat4 uSM;uniform vec3 uSun,uSunC,uAmb,uPaper;uniform vec2 uMap;uniform float uTime,uDark,uMist,uRain;
+vec4 N(vec2 p){return texture(uNoise,p);}
+float shade(vec3 p,vec3 n){vec4 q=uSM*vec4(p+n*2.2,1.);vec3 s=q.xyz*.5+.5;if(s.x<.0||s.y<.0||s.x>1.||s.y>1.)return 1.;
+ float r=0.;vec2 e=vec2(1./2048.);float j=N(p.xy*.013).g-.5;
+ for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1)*2.-1.;r+=texture(uShadow,vec3(s.xy+(o*(1.1+j*1.6))*e,s.z-.0012));}return r*.25;}
+vec3 night(vec3 c,vec2 p){if(uDark<.02)return c;vec4 L=texture(uLight,clamp(p/uMap,0.,1.));vec3 n=c*vec3(.20,.25,.40)+vec3(.012,.02,.045);
+ float v=clamp(L.b*1.15,0.,1.);vec3 lit=c*mix(vec3(.46,.52,.68),vec3(.98,.80,.56),clamp(L.r,0.,1.));return mix(c,mix(n,lit,v),uDark);}
+`;
+const TER_VS=COMMON+`in vec3 aP;in vec3 aN;in vec4 aT;uniform mat4 uVP;out vec3 vP,vN;out vec4 vT;void main(){vP=aP;vN=aN;vT=aT;gl_Position=uVP*vec4(aP,1.);}`;
+const TER_FS=COMMON+`in vec3 vP,vN;in vec4 vT;uniform sampler2D uGround;out vec4 o;
+void main(){vec3 n=normalize(vN);vec2 uv=vP.xy/uMap;float out_=vT.w,hw=vT.y,cw=vT.z;
+ vec3 far=mix(vec3(.875,.845,.755),vec3(.80,.80,.70),N(vP.xy*.0011).r);
+ vec3 g=mix(texture(uGround,uv).rgb,far,smoothstep(0.,.10,out_));
+ float slope=1.-n.z,m=max(hw,cw);
+ // 细部：干笔、草点
+ vec4 a=N(vP.xy*.0083),b=N(vP.xy*.031);
+ float dry=smoothstep(.56,.80,b.g*.6+a.r*.4);g*=1.-.10*dry*(1.-m);
+ float tuft=smoothstep(.70,.80,N(vP.xy*vec2(.045,.021)).g)*smoothstep(.45,.62,a.a);
+ g=mix(g,g*vec3(.66,.74,.58),tuft*.55*(1.-cw));
+ // 浅绛设色：山脚赭石，山腰石绿，山头花青
+ float hh=clamp(vP.z/82.,0.,1.6)+ (a.r-.5)*.35;
+ vec3 wash=mix(vec3(.97,.90,.78),vec3(.76,.83,.70),smoothstep(.05,.50,hh));wash=mix(wash,vec3(.58,.69,.71),smoothstep(.45,1.05,hh));
+ g=mix(g,g*wash,clamp(m*1.05,0.,1.)*.92);
+ // 皴：顺坡而下的披麻、斧劈
+ float cx=vP.x+vP.y*.22+(a.a-.5)*34.;
+ float s1=N(vec2(cx*.017,vP.z*.0042+vP.y*.0021)).g,s2=N(vec2(cx*.046+.3,vP.z*.010+vP.y*.004)).g;
+ float cun=smoothstep(.50,.74,s1)*.75+smoothstep(.55,.72,s2)*.55;
+ float steep=smoothstep(.05,.42,slope);
+ float ink=cun*steep*mix(.46,.84,cw)+cw*.12;
+ ink+=smoothstep(.10,.75,slope)*mix(.10,.26,cw);
+ ink+=clamp(vT.x,0.,1.)*.36*m*(.55+s1*.8);           // 脊线积墨
+ ink+=clamp(-vT.x,0.,1.)*.20*m;                        // 谷中淡墨
+ float moss=smoothstep(.66,.76,N(vP.xy*vec2(.052,.047)+vP.z*.01).g)*m*smoothstep(.62,.2,slope);
+ vec3 c=mix(g,vec3(.115,.115,.125),clamp(ink,0.,.90));
+ c=mix(c,vec3(.17,.26,.21),moss*.60);
+ // 日影
+ float nl=clamp(dot(n,uSun),0.,1.),sh=mix(1.,shade(vP,n),1.-smoothstep(.02,.3,out_));
+ float lit=smoothstep(.12,.78,nl)*sh;
+ c*=uAmb+uSunC*lit;
+ // 雨天地面湿润
+ c*=1.-.16*uRain;
+ c=night(c,vP.xy);
+ // 云气留白：山腰与画外
+ float cloud=N(vP.xy*.0016+vec2(uTime*.0035,uTime*.001)).r;
+ vec3 pap=mix(uPaper,uPaper*vec3(.17,.20,.30),uDark);
+ float mist=smoothstep(.10,.95,out_+ (cloud-.5)*.35);
+ mist=max(mist,smoothstep(.02,.16,out_)*smoothstep(70.,8.,vP.z+(cloud-.5)*60.)*.72);
+ mist=max(mist,uMist*(.30+.55*smoothstep(.36,.68,cloud))*smoothstep(95.,0.,vP.z-10.));
+ c=mix(c,pap,clamp(mist,0.,1.));
+ o=vec4(c,1.-clamp(mist*1.15,0.,1.));}`;
+const WAT_VS=COMMON+`in vec2 aP;uniform mat4 uVP;out vec3 vP;void main(){vP=vec3(aP,${WATER.toFixed(1)});gl_Position=uVP*vec4(vP,1.);}`;
+const WAT_FS=COMMON+`in vec3 vP;uniform sampler2D uInfo;out vec4 o;
+float lic(vec2 p,vec2 f,float ph){float s=0.;vec2 q=p*.0088;for(int i=-6;i<=6;i++)s+=N(q+f*(float(i)*.0150-ph)).g;return s/13.;}
+void main(){vec2 uv=clamp(vP.xy/uMap,0.,1.);vec4 I=texture(uInfo,uv);float dep=(.5-I.r)*32.+${WATER.toFixed(1)};if(dep<-.6)discard;
+ vec2 f=I.gb*2.-1.;f/=max(length(f),.2);
+ float t=uTime*.16,p0=fract(t),p1=fract(t+.5),w=abs(p0*2.-1.);
+ float L=mix(lic(vP.xy,f,p0*.09),lic(vP.xy+31.,f,p1*.09),w);
+ float dp=smoothstep(.2,9.,dep);
+ vec3 c=mix(vec3(.905,.900,.850),vec3(.60,.70,.715),dp*.88);
+ float br=N(vP.xy*.004).r;c=mix(c,vec3(.38,.50,.56),dp*smoothstep(.42,.75,br)*.42);
+ c=mix(c,vec3(.17,.27,.34),smoothstep(.512,.565,L)*.36*(.35+.65*dp));                 // 水纹：墨线
+ c=mix(c,vec3(.97,.965,.92),smoothstep(.485,.430,L)*.34);                               // 水光：留白
+ float edge=smoothstep(2.2,.3,dep)*(.6+.4*sin(uTime*1.3+N(vP.xy*.01).r*22.));c=mix(c,vec3(.97,.96,.91),clamp(edge,0.,1.)*.65);
+ if(uRain>.02){vec2 q=vP.xy/15.;vec2 id=floor(q),r=fract(q)-.5;vec4 h=N((id+.5)/256.);float a=fract(uTime*1.1+h.r*7.+h.g*3.),d=length(r-(h.ba-.5)*.5);
+  c=mix(c,vec3(.98),smoothstep(.05,.0,abs(d-a*.42))*(1.-a)*.8*uRain);}
+ float sh=shade(vP,vec3(0,0,1));c*=uAmb+uSunC*mix(.55,.95,sh);
+ c=night(c,vP.xy);
+ vec2 ov=max(max(-vP.xy,vP.xy-uMap),0.);float od=length(ov)/900.;
+ vec3 pap=mix(uPaper,uPaper*vec3(.17,.20,.30),uDark);float cloud=N(vP.xy*.0016+vec2(uTime*.0035,uTime*.001)).r;
+ float mist=max(smoothstep(.10,.8,od+(cloud-.5)*.3),uMist*(.30+.55*smoothstep(.36,.68,cloud)));c=mix(c,pap,clamp(mist,0.,1.));
+ o=vec4(c,mix(.20,.95,smoothstep(-.4,5.5,dep)));}`;
+const STR_VS=COMMON+`in vec3 aP;in vec3 aN;in vec4 aC;uniform mat4 uVP;out vec3 vP,vN;out vec4 vC;void main(){vP=aP;vN=aN;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
+const STR_FS=COMMON+`in vec3 vP,vN;in vec4 vC;out vec4 o;
+void main(){vec3 n=normalize(vN);vec3 c=vC.rgb;float k=vC.a*8.;vec4 a=N(vP.xy*.012+vP.z*.007);
+ float u=abs(n.x)>abs(n.y)?vP.y:vP.x;
+ if(k>.5&&k<1.5){if(n.z<.5){float r=vP.z/5.6;float row=floor(r);vec2 q=vec2(u/11.+mod(row,2.)*.5,r);vec2 f=abs(fract(q)-.5);
+   float ln=max(smoothstep(.44,.49,f.x)*step(.3,N(floor(q)/64.).r),smoothstep(.40,.48,f.y));c*=1.-.34*ln*(.4+a.g);c*=.90+.24*N(floor(q)*.0371).g;}
+  else c*=.93+.14*a.g;}
+ else if(k>1.5&&k<2.5){c*=.72+.5*smoothstep(.1,.5,abs(fract(u/4.2)-.5));}
+ else if(k>2.5){c*=.82+.3*N(vec2(u*.05,vP.z*.012)).g;}
+ float nl=clamp(dot(n,uSun),0.,1.),sh=shade(vP,n);c=mix(c,c*vec3(.55,.56,.60),smoothstep(.55,.75,a.r)*.4);
+ c*=uAmb+uSunC*smoothstep(.05,.8,nl)*sh;c*=1.-.14*uRain;c=night(c,vP.xy);
+ vec3 pap=mix(uPaper,uPaper*vec3(.17,.20,.30),uDark);float cloud=N(vP.xy*.0016+vec2(uTime*.0035,uTime*.001)).r;
+ float mist=uMist*(.30+.55*smoothstep(.36,.68,cloud))*smoothstep(95.,0.,vP.z-10.);c=mix(c,pap,mist*.8);o=vec4(c,1.-mist);}`;
+/* 立绘：直立贴片，脚踩地；uMode 0 立绘 1 地上投影 2 被遮挡时的淡影 */
+const SPR_VS=COMMON+`in vec2 aQ;in vec4 aA;in vec4 aB;in vec4 aD;uniform mat4 uVP;uniform vec4 uCell;uniform vec2 uSz;uniform vec3 uUp;uniform float uMode,uWind;out vec2 vU;out vec4 vD;out vec3 vP;
+void main(){float sz=aA.w;vec2 q=vec2(aQ.x*uSz.x,aQ.y*uSz.y)*sz;vec3 p=aA.xyz;float sway=uWind*aQ.y*aQ.y*sz*(sin(uTime*1.7+aA.x*.05+aA.y*.03)+.5*sin(uTime*3.1+aA.x*.11))*1.7;
+ if(uMode>.5&&uMode<1.5){vec2 d=-uSun.xy/max(uSun.z,.42);p.xy+=vec2(q.x*.92+sway,0.)+d*max(q.y-uSz.y*sz*.06,0.)*.82;p.z+=.9;}
+ else{p+=vec3(q.x+sway,0.,0.)+uUp*(q.y-uSz.y*sz*uCell.z);}
+ vP=aA.xyz;vD=aD;vec2 t=vec2(aB.z>0.?aQ.x+.5:.5-aQ.x,1.-aQ.y);vU=(aB.xy+t)*uCell.xy;vD.a=aB.w;gl_Position=uVP*vec4(p,1.);}`;
+const SPR_FS=COMMON+`in vec2 vU;in vec4 vD;in vec3 vP;uniform sampler2D uTex;uniform float uMode,uCut;out vec4 o;
+void main(){vec4 t=texture(uTex,vU);float a=t.a*vD.a;
+ if(uMode>.5&&uMode<1.5){if(t.a<.35)discard;o=vec4(vec3(.13,.14,.19),.34*vD.a*(1.-uDark*.6)*(1.-uRain*.5)*(1.-uMist*.7));return;}
+ if(uMode>1.5){if(t.a<.45)discard;o=vec4(vD.r>.5?vec3(.62,.16,.11):vec3(.14,.27,.40),.40*vD.a);return;}
+ if(t.a<uCut)discard;vec3 c=t.rgb/max(t.a,.001);c*=.86+.28*vD.b;c=mix(c,vec3(.78,.16,.10),vD.g*.55);
+ float sh=shade(vP+vec3(0,0,8),vec3(0,0,1));c*=uAmb*1.02+uSunC*mix(.45,.92,sh);c=night(c,vP.xy);
+ vec2 ov=max(max(-vP.xy,vP.xy-uMap),0.);float od=length(ov)/900.;vec3 pap=mix(uPaper,uPaper*vec3(.17,.20,.30),uDark);
+ float cloud=N(vP.xy*.0016+vec2(uTime*.0035,uTime*.001)).r;float mist=max(smoothstep(.06,.62,od),uMist*(.22+.45*smoothstep(.36,.68,cloud)));c=mix(c,pap,clamp(mist,0.,1.));
+ o=vec4(c,smoothstep(uCut,min(uCut+.35,.95),t.a)*vD.a);}`;
+const PUF_VS=COMMON+`in vec2 aQ;in vec4 aA;in vec4 aB;in vec4 aD;uniform mat4 uVP;uniform vec3 uUp;out vec2 vU;out vec4 vC;out vec2 vW;out float vE;
+void main(){float r=aB.z,c=cos(r),s=sin(r);vec2 q=mat2(c,s,-s,c)*aQ;q.x*=aB.y;vec3 p=aA.xyz+vec3(q.x,0,0)*aA.w+uUp*q.y*aA.w;vU=vec2((aB.x+aQ.x+.5)*.25,.5-aQ.y);vC=aD;vW=aA.xy;vE=aB.w;gl_Position=uVP*vec4(p,1.);if(vE>.5){vec4 f=uVP*vec4(p+vec3(0.,34.,42.),1.);gl_Position.z=f.z/f.w*gl_Position.w;}}`;   // 火焰深度前移：不被树冠全遮
+const PUF_FS=COMMON+`in vec2 vU;in vec4 vC;in vec2 vW;in float vE;uniform sampler2D uTex;out vec4 o;void main(){float a=texture(uTex,vU).a*vC.a;if(a<.004)discard;vec3 c=vC.rgb;if(vE<.5)c=night(c*(uAmb+uSunC*.8),vW);o=vec4(c,a);}`;
+const RIB_VS=COMMON+`in vec3 aP;in vec4 aU;in vec4 aC;uniform mat4 uVP;out vec4 vU,vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);gl_Position.z-=.0006*gl_Position.w;}`;
+const RIB_FS=COMMON+`in vec4 vU,vC;out vec4 o;void main(){float e=1.-abs(vU.y),n=N(vec2(vU.x*.012,vU.y*.05+.3)).g;float a=smoothstep(0.,.45,e-(n-.45)*.55);
+ if(vU.z>0.){float d=fract((vU.x-vU.w*uTime)/vU.z);a*=smoothstep(.0,.05,d)*smoothstep(.62,.55,d);}o=vec4(vC.rgb,vC.a*a);}`;
+const DEP_VS=`#version 300 es
+in vec3 aP;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(aP,1.);}`;
+const DEP_FS=`#version 300 es
+precision mediump float;void main(){}`;
+const POST_VS=`#version 300 es
+in vec2 aQ;out vec2 vU;void main(){vU=aQ+.5;gl_Position=vec4(aQ*2.,0.,1.);}`;
+const POST_FS=`#version 300 es
+precision highp float;in vec2 vU;uniform sampler2D uCol,uDep,uNoise;uniform vec2 uPx,uNF;uniform float uW,uDark,uTime,uSc;out vec4 o;
+float D(vec2 u){float z=texture(uDep,u).r*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x));}
+void main(){vec4 s=texture(uCol,vU);vec3 c=s.rgb;vec2 px=vU/uPx;
+ vec4 w=texture(uNoise,px*.0021/uSc);
+ // 勾勒：景深断处落墨，笔意粗细不匀
+ vec2 e=uPx*uW*(.55+w.r*1.1);float d=D(vU),l=D(vU-vec2(e.x,0)),r=D(vU+vec2(e.x,0)),u=D(vU+vec2(0,e.y)),b=D(vU-vec2(0,e.y));
+ float k=max(max(l+r-2.*d,u+b-2.*d),0.);float ln=smoothstep(9.,30.,k)*s.a*(.45+.75*smoothstep(.32,.62,w.g));
+ c=mix(c,mix(vec3(.085,.08,.08),vec3(.02,.03,.06),uDark),clamp(ln,0.,1.)*.82);
+ // 设色：略提饱和与反差
+ float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,1.04);c=mix(c,c*c*(3.-2.*c),.30);
+ // 宣纸
+ vec4 f=texture(uNoise,px*.0047/uSc),h=texture(uNoise,px*vec2(.0019,.0068)/uSc+.37);
+ c*=.955+.075*f.g+.030*h.b;
+ // 画幅四缘渐淡
+ vec2 q=abs(vU-.5)*2.;float v=smoothstep(.72,1.12,max(q.x*.98,q.y*.96)+(w.r-.5)*.22);
+ c=mix(c,mix(vec3(.915,.885,.80),vec3(.05,.06,.10),uDark),v*.62);
+ o=vec4(c,1.);}`;
+
+/* ---------- 立绘：用画布画出贴图 ---------- */
+const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const CW=102,CH=112;
+const TEAM=[{r:'#b0402f',d:'#7d261b',l:'#d9765c',p:'#c8402c'},{r:'#46708f',d:'#294a63',l:'#86abc2',p:'#2f6288'}];
+function man(c,x,y,s,dx,dz,pose,wp,T,mounted){c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+ const ink='#1c1a18',st=pose===1?1:pose===2?-1:0,back=dz<-.3,side=Math.abs(dx),lean=dx*2.2+(pose===3?dx*3:0);
+ const line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();};
+ const shaft=()=>{if(wp!=='ji'&&wp!=='lance')return;const hx=dx*4+(back?-9:9)*(1-side*.5),thr=pose===3;let ax,ay,bx,by;
+  if(thr){const vx=dx*.9||.12,vy=dz*.32-.30;ax=hx-vx*26;ay=-30-vy*26;bx=hx+vx*46;by=-34+vy*46;}else{ax=hx-1;ay=mounted?-18:-1;bx=hx+dx*3+2;by=-96;}
+  line([[ax,ay],[bx,by]],3.4,'#efe6d0');line([[ax,ay],[bx,by]],2.2,'#4a3322');const a=Math.atan2(by-ay,bx-ax);c.save();c.translate(bx,by);c.rotate(a);
+  c.fillStyle='#e9e6dc';c.strokeStyle=ink;c.lineWidth=1.2;c.beginPath();c.moveTo(-2,-2.6);c.lineTo(14,0);c.lineTo(-2,2.6);c.closePath();c.fill();c.stroke();
+  if(wp==='ji'){c.beginPath();c.moveTo(-6,0);c.quadraticCurveTo(-3,-10,5,-12);c.lineTo(1,-2);c.closePath();c.fill();c.stroke();}
+  c.fillStyle=T.p;c.beginPath();c.ellipse(-8,0,4,3,0,0,TAU);c.fill();c.restore();};
+ const shield=()=>{if(wp!=='dun')return;const sx=dx*10+(back?-7:side<.5?-3:0),w=11-side*5.5;c.fillStyle=T.r;c.strokeStyle=ink;c.lineWidth=2;c.beginPath();
+  c.moveTo(sx-w,-44);c.quadraticCurveTo(sx,-50,sx+w,-44);c.lineTo(sx+w,-15);c.quadraticCurveTo(sx,-7,sx-w,-15);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#e8d6a8';c.lineWidth=1.3;c.beginPath();c.moveTo(sx,-46);c.lineTo(sx,-12);c.moveTo(sx-w+1,-30);c.lineTo(sx+w-1,-30);c.stroke();c.fillStyle='#d8b767';c.beginPath();c.ellipse(sx,-30,3.4*(1-side*.4),3.4,0,0,TAU);c.fill();};
+ if(back){shield();shaft();}
+ if(!mounted){for(const k of[-1,1]){const f=k*st,lx=k*4*(1-side*.6);line([[lx,-18],[lx+dx*f*8,-9+(f>0?-2:0)],[lx+dx*f*9,-1-(f>0?3:0)*(1-side)]],6.4,'#ded2b4');line([[lx+dx*f*9-1,-1-(f>0?3:0)*(1-side)],[lx+dx*f*9+dx*3+1,-1-(f>0?3:0)*(1-side)]],5,ink);}}
+ // 袍
+ const w1=10-side*2.6,w2=(mounted?12:14)-side*2;const g=c.createLinearGradient(-w2,0,w2,0);g.addColorStop(0,T.l);g.addColorStop(.35,T.r);g.addColorStop(1,T.d);
+ c.fillStyle=g;c.strokeStyle=ink;c.lineWidth=1.7;c.beginPath();c.moveTo(lean-w1,-46);c.quadraticCurveTo(lean,-50,lean+w1,-46);c.quadraticCurveTo(lean+w1+1,-28,w2+st*dx*2,-13);c.quadraticCurveTo(0,-9,-w2+st*dx*2,-13);c.quadraticCurveTo(lean-w1-1,-28,lean-w1,-46);c.closePath();c.fill();c.stroke();
+ // 札甲
+ c.fillStyle='#3a3632';c.beginPath();c.moveTo(lean-w1+.5,-46);c.quadraticCurveTo(lean,-49,lean+w1-.5,-46);c.lineTo(lean*.7+w1+.6,-26);c.quadraticCurveTo(lean*.7,-23.5,lean*.7-w1-.6,-26);c.closePath();c.fill();
+ c.strokeStyle='rgba(222,206,170,.55)';c.lineWidth=.9;c.beginPath();for(let k=0;k<4;k++){c.moveTo(lean-w1+1,-42+k*4.6);c.quadraticCurveTo(lean,-40+k*4.6,lean+w1-1,-42+k*4.6);}c.stroke();
+ line([[lean*.6-w1-.5,-25],[lean*.6+w1+.5,-25]],2.6,'#d9bf86');
+ // 臂
+ const arm=(hx,hy)=>{line([[lean+(hx>lean?w1-2:-w1+2),-43],[(hx+lean)/2+(hx>lean?4:-4)*(1-side),-34],[hx,hy]],6.8,ink);line([[lean+(hx>lean?w1-2:-w1+2),-43],[(hx+lean)/2+(hx>lean?4:-4)*(1-side),-34],[hx,hy]],4.9,T.r);c.fillStyle='#dcb48c';c.beginPath();c.arc(hx,hy,2.6,0,TAU);c.fill();};
+ if(wp==='ji'||wp==='lance')arm(dx*4+(back?-9:9)*(1-side*.5),pose===3?-34:-36);
+ else if(wp==='dun'){const hx=(back?-1:1)*(10-side*4)+dx*(pose===3?12:4),hy=pose===3?-50:-30;arm(hx,hy);const a=pose===3?-1.1:-1.9;const tx=hx+Math.cos(a)*22*(dx<0?-1:1),ty=hy+Math.sin(a)*22;line([[hx,hy],[tx,ty]],4,ink);line([[hx,hy],[tx,ty]],2.4,'#eceae0');}
+ else if(wp==='nu'){const by=pose===3?-40:-35,ex=lean+dx*20,ey=by+dz*3;arm(lean+dx*9+(1-side)*5,by+2);line([[lean-dx*2,by+1],[ex,ey]],4.2,ink);line([[lean-dx*2,by+1],[ex,ey]],2.6,'#7a5330');const px=-dz,py=side*.75;c.strokeStyle=ink;c.lineWidth=2.6;c.beginPath();c.moveTo(ex-px*13-dx*4,ey-py*13);c.quadraticCurveTo(ex+dx*4,ey+(dz>0?4:-3)*(1-side),ex+px*13-dx*4,ey+py*13);c.stroke();
+  c.lineWidth=.8;c.beginPath();c.moveTo(ex-px*13-dx*4,ey-py*13);c.lineTo(lean+dx*(pose===3?15:8),by+dz);c.lineTo(ex+px*13-dx*4,ey+py*13);c.stroke();
+  if(back||side>.4){c.fillStyle='#6b4a2c';c.strokeStyle=ink;c.lineWidth=1;c.save();c.translate(lean-dx*8+(back?4:0),-38);c.rotate(.35);c.fillRect(-3,-9,6,17);c.strokeRect(-3,-9,6,17);line([[-1.6,-9],[-1.6,-14]],1,'#e9dfc6');line([[1.4,-9],[1.4,-15]],1,'#e9dfc6');c.restore();}}
+ // 首
+ const hx=lean*1.35,hy=-55;c.fillStyle='#e0b991';c.strokeStyle=ink;c.lineWidth=1.4;c.beginPath();c.ellipse(hx+dx*1.2,hy+1,6.4,7.4,0,0,TAU);c.fill();c.stroke();
+ c.fillStyle='#24211e';c.beginPath();if(back)c.ellipse(hx,hy,7.4,8,0,0,TAU);else{c.moveTo(hx-7.6,hy+1.5-dx);c.quadraticCurveTo(hx-7.6,hy-9.6,hx,hy-9.8);c.quadraticCurveTo(hx+7.6,hy-9.6,hx+7.6,hy+1.5+dx);c.quadraticCurveTo(hx+dx*3,hy-3.2,hx-7.6,hy+1.5-dx);if(side>.4)c.ellipse(hx-dx*4.4,hy+1.5,3.6,6,0,0,TAU);}c.fill();
+ if(!back){c.fillStyle=ink;if(side<.5){c.fillRect(hx-3.4,hy+1,1.8,1.8);c.fillRect(hx+1.8,hy+1,1.8,1.8);}else c.fillRect(hx+dx*3.6-1,hy+1,1.8,1.8);line([[hx+dx*2.4-1.6,hy+5.4],[hx+dx*2.4+1.6,hy+5.4]],1.2,'#5b3a2c');}
+ line([[hx,hy-9],[hx-dx*2,hy-13]],3,'#24211e');line([[hx-dx*2,hy-13],[hx-dx*7-2*(1-side),hy-15],[hx-dx*10-3*(1-side),hy-10]],2.8,T.p);
+ if(!back){shaft();shield();}c.restore();}
+function horse(c,x,y,dx,dz,pose,T,cap){const a=Math.abs(dx),ink='#1c1a18';c.save();c.translate(x,y);c.lineCap='round';c.lineJoin='round';const g=pose===1?1:pose===2?-1:pose===3?.6:0,coat=cap?'#e7dfcd':T===TEAM[0]?'#5b3e2b':'#4a4743',dk=cap?'#a99e86':'#2b211a';
+ const L=(p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();};
+ const bx=11*a+6,s=dx<0?-1:1;
+ const legs=[[-bx+2,1],[-bx+7,-1],[bx-6,-1],[bx-1,1]];for(const[lx,k]of legs){const f=g*k*9*Math.max(a,.25)*s,ly=a<.4?(k>0?0:-2):0;const p=[[lx,-24],[lx+f*.5,-12],[lx+f,-1+ly-(g*k>0?3:0)]];L(p,5.4,ink);L(p,3.6,coat);}
+ L([[-s*(bx+2)*a,-32],[-s*(bx+9)*a+ (1-a)*2,-26],[-s*(bx+10)*a+(1-a)*2,-14]],5,ink);
+ c.fillStyle=coat;c.strokeStyle=ink;c.lineWidth=1.8;c.beginPath();c.ellipse(0,-29,12+15*a,10.5,0,0,TAU);c.fill();c.stroke();
+ c.fillStyle=T.r;c.beginPath();c.ellipse(-dx*2,-33,9+4*a,7.5,0,0,TAU);c.fill();c.strokeStyle='#e2c98c';c.lineWidth=1.1;c.stroke();
+ const head=()=>{const nx=dx*(14*a+6),ny=-36,hx=dx*(25*a+4),hy=dz>.3?-47:-56;L([[nx,ny],[(nx+hx)/2,ny-8],[hx,hy]],12,ink);L([[nx,ny],[(nx+hx)/2,ny-8],[hx,hy]],9,coat);
+  c.fillStyle=coat;c.strokeStyle=ink;c.lineWidth=1.5;c.save();c.translate(hx+dx*4,hy+(a>.4?2:5));c.rotate(a>.4?dx*.55:0);c.beginPath();c.ellipse(0,0,a>.4?8.6:4.8,a>.4?4.6:9,0,0,TAU);c.fill();c.stroke();c.restore();
+  L([[hx-dx*3-1,hy-4],[hx-dx*4-2,hy-10]],2.4,ink);L([[hx-dx*1+2,hy-4],[hx-dx*1+2,hy-10]],2.4,ink);L([[hx-dx*4,hy-5],[(nx+hx)/2-dx*6,ny-12],[nx-dx*7,ny-3]],3.6,dk);};
+ if(dz<-.3)head();man(c,-dx*2,-19,.88,dx,dz,pose===3?3:0,'lance',T,true);
+ if(dz>=-.3)head();c.restore();}
+function cart(c,x,y,T){const ink='#1c1a18';c.save();c.translate(x,y);c.lineCap='round';c.strokeStyle=ink;c.lineWidth=1.8;c.fillStyle='#8f6a3f';c.fillRect(-30,-30,50,13);c.strokeRect(-30,-30,50,13);c.fillStyle='#e2d2a6';for(const[a,b]of[[-22,-34],[-10,-35],[2,-34],[12,-34],[-15,-43],[-3,-44],[7,-43]]){c.beginPath();c.ellipse(a,b,7.5,5.6,.2,0,TAU);c.fill();c.stroke();}
+ for(const a of[-18,8]){c.fillStyle='#6b4a2c';c.beginPath();c.arc(a,-10,10,0,TAU);c.fill();c.stroke();c.beginPath();for(let k=0;k<4;k++){const r=k*PI/4;c.moveTo(a+Math.cos(r)*9,-10+Math.sin(r)*9);c.lineTo(a-Math.cos(r)*9,-10-Math.sin(r)*9);}c.lineWidth=1.2;c.stroke();c.lineWidth=1.8;}
+ c.beginPath();c.moveTo(20,-22);c.lineTo(36,-24);c.stroke();man(c,38,0,.8,1,0,1,'none',T);c.restore();}
+const DIRS=[[0,1],[.72,.7],[1,0],[.72,-.7],[0,-1]],ROW={ji:0,dun:1,nu:2,qi:3};
+function soldierAtlas(){const cv=mkc(2048,1024),c=cv.getContext('2d');
+ for(let t=0;t<2;t++)for(const ty in ROW)for(let d=0;d<5;d++)for(let p=0;p<4;p++){const x=(d*4+p)*CW+CW/2,y=(t*4+ROW[ty])*CH+CH-6;c.save();c.beginPath();c.rect(x-CW/2+1,y-CH+7,CW-2,CH-2);c.clip();
+  if(ty==='qi')horse(c,x,y,DIRS[d][0],DIRS[d][1],p,TEAM[t]);else man(c,x,y,1,DIRS[d][0],DIRS[d][1],p,ty,TEAM[t]);c.restore();}
+ for(let t=0;t<2;t++){cart(c,(t)*CW+CW/2-8,8*CH+CH-6,TEAM[t]);for(let d=0;d<5;d++){const x=(4+t*5+d)*CW+CW/2;c.save();c.beginPath();c.rect(x-CW/2+1,8*CH+1,CW-2,CH-2);c.clip();horse(c,x,8*CH+CH-6,DIRS[d][0],DIRS[d][1],0,TEAM[t],1);c.restore();}}
+ return cv;}
+function treeAtlas(){const w=160,h=200,cv=mkc(w*12,h),c=cv.getContext('2d'),R=rng(4021);c.lineCap='round';c.lineJoin='round';
+ const L=(p,lw,col)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();p.forEach((q,i)=>i?c.quadraticCurveTo(q[0],q[1],q[2],q[3]):c.moveTo(q[0],q[1]));c.stroke();};
+ for(let v=0;v<8;v++){c.save();c.translate(v*w+w/2,h-8);c.beginPath();c.rect(-w/2+1,-h+9,w-2,h-2);c.clip();
+  if(v<3){ // 松：层层平展的针叶
+   const b=(R()-.5)*26,ht=150+R()*22;L([[0,0],[b*.9,-ht*.45,b,-ht*.92]],11,'#2a221c');L([[-2,0],[b*.9-2,-ht*.45,b-1,-ht*.9]],4,'#8a6c50');
+   for(let k=0;k<6;k++){const q=.34+k*.125,cy=-ht*q,cx=b*Math.min(1,q*1.2)+(k%2?1:-1)*(26-k*3.4)*(.5+R()*.5),rw=36-k*4.2+R()*7;L([[b*q,cy+12],[cx,cy+8,cx,cy+3]],3.6,'#2a221c');
+    c.fillStyle='rgba(24,38,34,.90)';c.beginPath();c.ellipse(cx,cy,rw,8.5-k*.4,(R()-.5)*.14,0,TAU);c.fill();
+    c.fillStyle='rgba(56,84,74,.85)';c.beginPath();c.ellipse(cx-3,cy-3.4,rw*.84,5,(R()-.5)*.1,0,TAU);c.fill();c.fillStyle='rgba(122,142,118,.45)';c.beginPath();c.ellipse(cx-7,cy-5.2,rw*.5,2.6,0,0,TAU);c.fill();
+    c.strokeStyle='rgba(16,24,21,.85)';c.lineWidth=1.3;c.beginPath();for(let j=0;j<rw*1.15;j++){const x=cx+(R()*2-1)*rw,y=cy+(R()-.4)*6,a=-PI/2+(x-cx)/rw*.95+(R()-.5)*.4;c.moveTo(x,y);c.lineTo(x+Math.cos(a)*9,y+Math.sin(a)*9);}c.stroke();}}
+  else if(v<6){ // 杂树：点叶
+   const ht=112+R()*26;L([[0,0],[4,-ht*.4,(R()-.5)*14,-ht*.72]],9,'#2a221c');for(let k=0;k<5;k++){const s=k%2?1:-1;L([[1,-ht*(.36+k*.07)],[s*14,-ht*(.52+k*.06),s*(20+R()*16),-ht*(.66+k*.06)]],3,'#2a221c');}
+   const pal=v===5?[[74,48,38],[136,86,62],[176,134,98]]:[[28,42,38],[70,92,76],[134,146,116]];
+   for(let l=0;l<3;l++)for(let k=0;k<[86,80,44][l];k++){const a=R()*TAU,r=Math.sqrt(R()),x=Math.cos(a)*r*48-l*4,y=-ht*.82+Math.sin(a)*r*38-l*7;c.fillStyle='rgba('+pal[l].join()+','+(.55+R()*.4)+')';c.beginPath();c.ellipse(x,y,5+R()*5-l,3.6+R()*3.4-l*.6,R()*PI,0,TAU);c.fill();}}
+  else{ // 焦木
+   const ht=104+R()*24;L([[0,0],[-6,-ht*.5,4,-ht]],8,'#191614');for(let k=0;k<5;k++){const s=k%2?1:-1,q=.4+k*.12;L([[-2,-ht*q],[s*12,-ht*(q+.1),s*(18+R()*12),-ht*(q+.2)]],3.2-k*.3,'#191614');}}
+  c.restore();}
+ for(let v=8;v<12;v++){c.save();c.translate(v*w+w/2,h-8);
+  if(v===8||v===9){const n=v===8?26:30;for(let k=0;k<n;k++){const x=(R()-.5)*(v===8?70:56),l=v===8?26+R()*34:70+R()*62,b=x*.35+(R()-.5)*24;L([[x,0],[x+b*.3,-l*.6,x+b,-l]],v===8?3.2:2.6,['#3f4c3a','#66745a','#8c9072','#2c3529'][R()*4|0]);if(v===9&&R()<.5){c.strokeStyle='#b8a684';c.lineWidth=7;c.beginPath();c.moveTo(x+b,-l);c.quadraticCurveTo(x+b*1.15,-l-14,x+b*1.5+4,-l-20);c.stroke();}}}
+  else if(v===10){for(const[x,y,a,b]of[[-20,0,30,30],[18,0,36,46],[2,4,22,17]]){c.fillStyle='#8f8b7d';c.strokeStyle='#23211e';c.lineWidth=3;c.beginPath();c.moveTo(x-a,y);c.lineTo(x-a*.8,y-b*.6);c.lineTo(x-a*.25,y-b);c.lineTo(x+a*.45,y-b*.86);c.lineTo(x+a,y-b*.3);c.lineTo(x+a*.96,y);c.closePath();c.fill();c.fillStyle='#c6c0ad';c.beginPath();c.moveTo(x-a*.8,y-b*.6);c.lineTo(x-a*.25,y-b);c.lineTo(x+a*.1,y-b*.6);c.lineTo(x-a*.4,y-b*.35);c.closePath();c.fill();c.beginPath();c.moveTo(x-a,y);c.lineTo(x-a*.8,y-b*.6);c.lineTo(x-a*.25,y-b);c.lineTo(x+a*.45,y-b*.86);c.lineTo(x+a,y-b*.3);c.lineTo(x+a*.96,y);c.stroke();c.lineWidth=1.8;c.beginPath();c.moveTo(x+a*.45,y-b*.86);c.lineTo(x+a*.2,y-b*.3);c.moveTo(x+a*.1,y-b*.6);c.lineTo(x+a*.2,y-b*.3);c.lineTo(x-a*.1,y);c.stroke();}}
+  else for(let l=0;l<3;l++)for(let k=0;k<36;k++){const a=R()*TAU,r=Math.sqrt(R());c.fillStyle=['rgba(32,42,36,.8)','rgba(78,94,72,.8)','rgba(142,148,112,.6)'][l];c.beginPath();c.ellipse(Math.cos(a)*r*44-l*3,-26+Math.sin(a)*r*22-l*5,6-l,4.4-l*.7,R()*PI,0,TAU);c.fill();}
+  c.restore();}
+ return cv;}
+function fxAtlas(){const cv=mkc(512,128),c=cv.getContext('2d'),R=rng(77);let g=c.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
+ for(let k=0;k<46;k++){const a=R()*TAU,r=Math.sqrt(R())*32,x=192+Math.cos(a)*r*1.15,y=64+Math.sin(a)*r*.8,q=10+R()*17;g=c.createRadialGradient(x,y,1,x,y,q);g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-q,y-q,q*2,q*2);}
+ for(let k=0;k<3;k++){c.fillStyle='rgba(255,255,255,'+[.35,.55,1][k]+')';const s=1-k*.24;c.beginPath();c.moveTo(320,118);c.bezierCurveTo(320-46*s,112,320-40*s,64,320-10*s,64-34*s);c.bezierCurveTo(320-6*s,64-20*s,320+6*s,64-24*s,320+8*s,64-50*s);c.bezierCurveTo(320+34*s,58,320+48*s,110,320,118);c.fill();}
+ c.fillStyle='#fff';c.beginPath();c.ellipse(448,64,30,26,.3,0,TAU);c.fill();for(let k=0;k<9;k++){const a=R()*TAU;c.beginPath();c.arc(448+Math.cos(a)*42,64+Math.sin(a)*38,2+R()*5,0,TAU);c.fill();}
+ return cv;}
+function noiseData(){const S=256,out=new Uint8Array(S*S*4),R=rng(911);
+ const oct=n=>{const g=new Float32Array(n*n);for(let i=0;i<n*n;i++)g[i]=R();return(x,y)=>{const fx=x/S*n,fy=y/S*n,x0=fx|0,y0=fy|0;let a=fx-x0,b=fy-y0;a=a*a*(3-2*a);b=b*b*(3-2*b);const x1=(x0+1)%n,y1=(y0+1)%n;return mix(mix(g[y0*n+x0],g[y0*n+x1],a),mix(g[y1*n+x0],g[y1*n+x1],a),b);};};
+ const f=(ns)=>{const o=ns.map(oct);let w=0;for(let i=0;i<o.length;i++)w+=.5**i;return(x,y)=>{let s=0;for(let i=0;i<o.length;i++)s+=o[i](x,y)*.5**i;return s/w;};};
+ const A=f([4,8,16,32]),B=f([32,64,128]),C=oct(128),D=f([6,12,24,48]);
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4;out[i]=cl((A(x,y)-.5)*1.5+.5,0,1)*255;out[i+1]=cl((B(x,y)-.5)*1.35+.5,0,1)*255;out[i+2]=(C(x,y)*.5+R()*.5)*255;out[i+3]=cl((D(x,y)-.5)*1.5+.5,0,1)*255;}
+ return out;}
+
+/* ==================================================================== */
+function create(canvas,env){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});if(!gl)return null;
+ const{TS,MW,MH,T}=env,WW=MW*TS,WH=MH*TS;
+ const prog=(vs,fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);}
+  ['aP','aN','aT','aC','aU','aQ','aA','aB','aD'].forEach((n,i)=>gl.bindAttribLocation(p,ATT[n],n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error(gl.getProgramInfoLog(p));
+  const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};};
+ const ATT={aP:0,aN:1,aT:2,aC:2,aU:1,aQ:0,aA:1,aB:2,aD:3};
+ const P={ter:prog(TER_VS,TER_FS),wat:prog(WAT_VS,WAT_FS),str:prog(STR_VS,STR_FS),spr:prog(SPR_VS,SPR_FS),puf:prog(PUF_VS,PUF_FS),rib:prog(RIB_VS,RIB_FS),dep:prog(DEP_VS,DEP_FS),post:prog(POST_VS,POST_FS)};
+ const tex=(o={})=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const w=o.repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,o.mip?gl.LINEAR_MIPMAP_LINEAR:o.near?gl.NEAREST:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,o.near?gl.NEAREST:gl.LINEAR);return t;};
+ const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+ const upload=(cv,o)=>{const t=tex(o);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!(o&&o.pre));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(o&&o.mip)gl.generateMipmap(gl.TEXTURE_2D);
+  if(aniso&&o&&o.mip)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);return t;};
+ const tNoise=tex({repeat:1,mip:1});gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noiseData());gl.generateMipmap(gl.TEXTURE_2D);
+ const tSol=upload(soldierAtlas(),{mip:1,pre:1}),tTree=upload(treeAtlas(),{mip:1,pre:1}),tFx=upload(fxAtlas(),{mip:1});
+ const SMN=2048,tShadow=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SMN,SMN,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+ const fShadow=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fShadow);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tShadow,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ const LW=150,LH=95,lCv=mkc(LW,LH),lx=lCv.getContext('2d'),tLight=tex();let lightT=-9;
+ const tmp=mkc(8,8),tmpx=tmp.getContext('2d');
+
+ /* 缓冲与 VAO */
+ const vb=(data,use)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);if(data)gl.bufferData(gl.ARRAY_BUFFER,data,use||gl.STATIC_DRAW);return b;};
+ const vao=(attrs,ib)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);for(const[b,loc,n,st,off,div]of attrs){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,st,off);if(div)gl.vertexAttribDivisor(loc,1);}if(ib)gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bindVertexArray(null);return v;};
+ const qSpr=vb(new Float32Array([-.5,0,.5,0,-.5,1,.5,1])),qCen=vb(new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]));
+ const inst=(q,max)=>{const data=new Float32Array(max*12),b=vb(data.byteLength,gl.DYNAMIC_DRAW);return{data,b,n:0,max,v:vao([[q,0,2,0,0],[b,1,4,48,0,1],[b,2,4,48,16,1],[b,3,4,48,32,1]])};};
+ const sol=inst(qSpr,6000),tre=inst(qSpr,8000),puf=inst(qCen,2600);
+ const push=(B,a,b,c,d,e,f,g,h,i,j,k,l)=>{if(B.n>=B.max)return;const o=B.n++*12,D=B.data;D[o]=a;D[o+1]=b;D[o+2]=c;D[o+3]=d;D[o+4]=e;D[o+5]=f;D[o+6]=g;D[o+7]=h;D[o+8]=i;D[o+9]=j;D[o+10]=k;D[o+11]=l;};
+ const flush=B=>{gl.bindBuffer(gl.ARRAY_BUFFER,B.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,B.data,0,B.n*12);};
+ const RMAX=60000,rib={data:new Float32Array(RMAX*11),b:null,n:0};rib.b=vb(rib.data.byteLength,gl.DYNAMIC_DRAW);rib.v=vao([[rib.b,0,3,44,0],[rib.b,1,4,44,12],[rib.b,2,4,44,28]]);
+ let terB=null,terI=null,terV=null,terN=0,terDepV=null,watV=null,watB=null,strB=null,strV=null,strN=0,strDepV=null,tGround=null,tInfo=null;
+
+ /* ---------- 高度场 ---------- */
+ const GS=10,GX=MW*TS/GS,GY=MH*TS/GS;let HF=new Float32Array((GX+1)*(GY+1)),fld=null,NZ=null,map=null,Gm=null;
+ const nz=(x,y,f)=>{x=x*f+1000;y=y*f+1000;const x0=Math.floor(x),y0=Math.floor(y);let a=x-x0,b=y-y0;a=a*a*(3-2*a);b=b*b*(3-2*b);const h=(i,j)=>NZ[((j&63)<<6)|(i&63)];return mix(mix(h(x0,y0),h(x0+1,y0),a),mix(h(x0,y0+1),h(x0+1,y0+1),a),b);};
+ const fbm=(x,y,f)=>nz(x,y,f)*.56+nz(x+91,y+37,f*2.1)*.28+nz(x+13,y+77,f*4.3)*.16;
+ const ridge=(x,y,f)=>{const a=1-Math.abs(nz(x,y,f)*2-1),b=1-Math.abs(nz(x+51,y+19,f*2.2)*2-1),c=1-Math.abs(nz(x+7,y+83,f*4.6)*2-1);return a*a*.6+a*b*.28+c*b*.12;};
+ function smp(F,x,y){const fx=x/TS-.5,fy=y/TS-.5,x0=Math.floor(fx),y0=Math.floor(fy),a=fx-x0,b=fy-y0;const w=t=>[(1-t)**3/6,(3*t*t*t-6*t*t+4)/6,(-3*t*t*t+3*t*t+3*t+1)/6,t*t*t/6],wx=w(a),wy=w(b);let s=0;
+  for(let j=0;j<4;j++){const yy=cl(y0-1+j,0,MH-1)*MW;for(let i=0;i<4;i++)s+=F[yy+cl(x0-1+i,0,MW-1)]*wx[i]*wy[j];}return s;}
+ function height(x,y,o){const hl=smp(fld.hill,x,y),cf=smp(fld.cliff,x,y),rv=smp(fld.river,x,y),fd=smp(fld.ford,x,y),ft=smp(fld.flat,x,y);
+  const calm=1-cl(ft*1.5,0,1),cw=ss(.22,.60,cf),rw=ss(.16,.62,rv),dx=x<0?-x:x>WW?x-WW:0,dy=y<0?-y:y>WH?y-WH:0,od=Math.hypot(dx,dy);
+  let h=(fbm(x,y,1/190)-.45)*5*calm;h=Math.max(h,-1.6);
+  const hs=Math.max(0,hl);h+=(Math.pow(hs,1.12)*25+ridge(x,y,1/92)*17*Math.min(hs,1.9)-4*Math.min(hs,1))*(1-rw);
+  h+=cw*(16+ridge(x,y,1/58)*76+nz(x,y,1/17)*12)*(1-rw);
+  if(od>0){const north=y<0?1:0,south=y>WH?1:0,amp=south?.10:north?1:.62;const up=ss(60,460,od)*amp*(1-rw)*(1-ss(.0,.3,rv));h+=up*(24+ridge(x,y,1/250)*230+ridge(x,y,1/88)*46);}
+  h=mix(h,-15,rw);const fw=ss(.10,.5,fd);h=mix(h,-5.2,fw*rw);
+  return{h,hw:cl(hs*.9+(od>0&&y<=WH?ss(60,300,od)*(1-rw):0),0,1),cw,out:od/900};}
+ const structH=(i)=>{const t=map[i];let s=0;if(t===T.WALL||Gm.ramp[i])s=WALL_H;const tw=Gm.tower[i];if(tw)s=Math.max(s,Gm.elev[i]===2&&Gm.ramp[i]?WALL_H:0)+ (s?0:4)+tw*TOWER_H;return s;};
+ function terH(x,y){const fx=cl(x/GS,0,GX-1e-3),fy=cl(y/GS,0,GY-1e-3),x0=fx|0,y0=fy|0,a=fx-x0,b=fy-y0,w=GX+1,i=y0*w+x0;return mix(mix(HF[i],HF[i+1],a),mix(HF[i+w],HF[i+w+1],a),b);}
+ function h(x,y){const t=terH(x,y),i=cl(y/TS|0,0,MH-1)*MW+cl(x/TS|0,0,MW-1),s=structH(i);if(s)return(Gm.tower[i]&&!Gm.ramp[i]?t:0)+s;return map[i]===T.FORD?Math.max(t,WATER-1.5):t;}
+
+ function buildTerrain(){const xs=[],ys=[];const OUT=[900,820,740,660,580,510,440,380,320,265,215,170,130,95,65,40,20];
+  for(const o of OUT)xs.push(-o);for(let i=0;i<=GX;i++)xs.push(i*GS);for(let k=OUT.length-1;k>=0;k--)xs.push(WW+OUT[k]);
+  for(const o of OUT)ys.push(-o*1.15);for(let i=0;i<=GY;i++)ys.push(i*GS);for(let k=OUT.length-1;k>=0;k--)ys.push(WH+OUT[k]*.8);
+  const nx=xs.length,ny=ys.length,hh=new Float32Array(nx*ny),V=new Float32Array(nx*ny*10),off=OUT.length;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=height(xs[i],ys[j]),k=j*nx+i,o=k*10;hh[k]=q.h;V[o]=xs[i];V[o+1]=ys[j];V[o+2]=q.h;V[o+7]=q.hw;V[o+8]=q.cw;V[o+9]=q.out;
+   const gi=i-off,gj=j-off;if(gi>=0&&gj>=0&&gi<=GX&&gj<=GY)HF[gj*(GX+1)+gi]=q.h;}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,o=k*10,il=Math.max(0,i-1),ir=Math.min(nx-1,i+1),ju=Math.max(0,j-1),jd=Math.min(ny-1,j+1);
+   const dx=(hh[j*nx+ir]-hh[j*nx+il])/(xs[ir]-xs[il]),dy=(hh[jd*nx+i]-hh[ju*nx+i])/(ys[jd]-ys[ju]),l=Math.hypot(dx,dy,1);V[o+3]=-dx/l;V[o+4]=-dy/l;V[o+5]=1/l;
+   const i2=Math.max(0,i-2),i3=Math.min(nx-1,i+2),j2=Math.max(0,j-2),j3=Math.min(ny-1,j+2);V[o+6]=cl((hh[k]-(hh[j*nx+i2]+hh[j*nx+i3]+hh[j2*nx+i]+hh[j3*nx+i])/4)/9,-1,1);}
+  const I=new Uint32Array((nx-1)*(ny-1)*6);let n=0;for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;if((i+j)&1){I[n++]=a;I[n++]=c;I[n++]=b;I[n++]=b;I[n++]=c;I[n++]=d;}else{I[n++]=a;I[n++]=c;I[n++]=d;I[n++]=a;I[n++]=d;I[n++]=b;}}
+  for(const b of[terB,terI,watB])if(b)gl.deleteBuffer(b);for(const v of[terV,terDepV,watV])if(v)gl.deleteVertexArray(v);
+  gl.bindVertexArray(null);terB=vb(V);terI=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,terI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);terN=n;
+  terV=vao([[terB,0,3,40,0],[terB,1,3,40,12],[terB,2,4,40,24]],terI);terDepV=vao([[terB,0,3,40,0]],terI);
+  const a=-900,b=-1035,c=WW+900,d=WH+720;watB=vb(new Float32Array([a,b,c,b,a,d,c,d]));watV=vao([[watB,0,2,0,0]]);
+  // 水情图：深浅与流向（流向取附近河格的主轴）
+  const IW=MW*4,IH=MH*4,inf=new Uint8Array(IW*IH*4),dir=new Float32Array(MW*MH*2);const wet=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(map[y*MW+x]===T.RIVER||map[y*MW+x]===T.FORD);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let sx=0,sy=0,n=0;const pt=[];for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(wet(x+i,y+j)){pt.push([i,j]);sx+=i;sy+=j;n++;}if(!n)continue;sx/=n;sy/=n;let xx=0,yy=0,xy=0;for(const[i,j]of pt){xx+=(i-sx)**2;yy+=(j-sy)**2;xy+=(i-sx)*(j-sy);}let a=.5*Math.atan2(2*xy,xx-yy),cx=Math.cos(a),cy=Math.sin(a);if(cy<-.05||(Math.abs(cy)<=.05&&cx<0)){cx=-cx;cy=-cy;}dir[(y*MW+x)*2]=cx;dir[(y*MW+x)*2+1]=cy;}
+  const dA=new Float32Array(MW*MH),dB=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let a=0,b=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const X=cl(x+i,0,MW-1),Y=cl(y+j,0,MH-1),w=1/(1+i*i+j*j),k=(Y*MW+X)*2;a+=dir[k]*w;b+=dir[k+1]*w;}const l=Math.hypot(a,b);if(l>1e-4){dA[y*MW+x]=a/l;dB[y*MW+x]=b/l;}}
+  for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){const px=(x+.5)*TS/4,py=(y+.5)*TS/4,o=(y*IW+x)*4;inf[o]=cl(terH(px,py)/32+.5,0,1)*255;inf[o+1]=(smp(dA,px,py)*.5+.5)*255;inf[o+2]=(smp(dB,px,py)*.5+.5)*255;inf[o+3]=255;}
+  if(tInfo)gl.deleteTexture(tInfo);tInfo=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,IW,IH,0,gl.RGBA,gl.UNSIGNED_BYTE,inf);
+  hasWater=map.some(t=>t===T.RIVER||t===T.FORD);}
+ let hasWater=false;
+
+ /* ---------- 城垒、箭楼、营帐 ---------- */
+ let S=[];
+ const quad=(a,b,c,d,col,k)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz_=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz_)||1;nx/=l;ny/=l;nz_/=l;for(const p of[a,b,c,a,c,d])S.push(p[0],p[1],p[2],nx,ny,nz_,col[0],col[1],col[2],k/8);};
+ // 外向法线：侧面按逆时针给点（自外看）
+ const box=(x0,x1,y0,y1,z0,z1,col,k,top)=>{const t=top||col;quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],t,k);quad([x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],col,k);quad([x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y0,z0],col,k);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col,k);quad([x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],col,k);};
+  // 占位：法线方向在着色时取绝对朝向无关，见 normalFix
+ const C={brick:[.70,.63,.50],brickT:[.82,.75,.60],pack:[.80,.71,.54],wood:[.47,.33,.21],woodL:[.66,.50,.32],dark:[.16,.13,.11],tile:[.27,.29,.31],red:[.62,.22,.16],stone:[.62,.60,.54],cloth:[.93,.90,.81]};
+ function roof(cx,cy,w,d,z0,z1,over){const R=6,N=8,pt=(t,s,k)=>{const f=1-t*.93,a=(w/2+over)*f,b=(d/2+over)*Math.max(f,w<d?0:.02),e=s*2-1,lift=(1-t)**3*Math.abs(e)**3*over*.62;const z=z0+(z1-z0)*Math.pow(t,1.55)+lift;return k===0?[cx+a*e,cy+b,z]:k===1?[cx+a,cy-b*e,z]:k===2?[cx-a*e,cy-b,z]:[cx-a,cy+b*e,z];};
+  for(let k=0;k<4;k++)for(let r=0;r<R;r++)for(let n=0;n<N;n++){const a=pt(r/R,n/N,k),b=pt(r/R,(n+1)/N,k),c=pt((r+1)/R,(n+1)/N,k),e=pt((r+1)/R,n/N,k);quad(a,e,c,b,C.tile,2);}
+  const l=Math.max(3,w*.07+2);box(cx-l,cx+l,cy-1.6,cy+1.6,z1-3,z1+3,C.dark,0);}
+ const crenel=(x0,x1,y,z,alongY)=>{for(let p=x0+1.5;p<x1-4;p+=10){if(alongY)box(y-1.8,y+1.8,p,p+6,z,z+6,C.brick,1,C.brickT);else box(p,p+6,y-1.8,y+1.8,z,z+6,C.brick,1,C.brickT);}};
+ function buildStruct(G){S=[];const m=G.map,R=rng(G.M.seed*31+7);const at=(x,y)=>x<0||y<0||x>=MW||y>=MH?-1:m[y*MW+x],wl=(x,y)=>{const t=at(x,y);return t===T.WALL||t===T.GATE;};const ww=TS*.60;
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const i=ty*MW+tx,t=m[i],x0=tx*TS,y0=ty*TS,cx=x0+TS/2,cy=y0+TS/2;
+   if(t===T.WALL){const L=wl(tx-1,ty),Rr=wl(tx+1,ty),U=wl(tx,ty-1),D=wl(tx,ty+1);
+    if(U||D||!(L||Rr)){const a=U?y0:cy-ww/2,b=D?y0+TS:cy+ww/2;box(cx-ww/2,cx+ww/2,a,b,-6,WALL_H,C.brick,1,C.brickT);const o=G.ramp[i+1]?-1:G.ramp[i-1]?1:0;crenel(a,b,o>0?cx+ww/2-2:cx-ww/2+2,WALL_H,1);}
+    if(L||Rr){const a=L?x0:cx-ww/2,b=Rr?x0+TS:cx+ww/2;box(a,b,cy-ww/2,cy+ww/2,-6,WALL_H+.2,C.brick,1,C.brickT);const o=i+MW<MW*MH&&G.ramp[i+MW]?-1:1;crenel(a,b,cy+o*(ww/2-2),WALL_H,0);}
+    if((U||D)&&(L||Rr)&&!(U&&D)&&!(L&&Rr)){const q=ww*.72;box(cx-q,cx+q,cy-q,cy+q,-6,WALL_H+13,C.brick,1,C.brickT);box(cx-q*.72,cx+q*.72,cy-q*.72,cy+q*.72,WALL_H+13,WALL_H+27,C.red,3);roof(cx,cy,q*1.45,q*1.45,WALL_H+26,WALL_H+45,8);}}
+   else if(t===T.RUBBLE){for(let k=0;k<15;k++){const px=x0+4+R()*32,py=y0+4+R()*32,s=2.5+R()*5;box(px-s,px+s,py-s*.7,py+s*.7,-3,2+R()*10*(1-Math.abs(px-cx)/26),R()<.3?C.stone:C.brick,1,C.brickT);}}
+   if(G.ramp[i]&&t!==T.WALL)box(x0,x0+TS,y0,y0+TS,-6,WALL_H-1.2,C.pack,3,C.brickT);
+   const lv=G.tower[i];if(lv){const b=G.ramp[i]?WALL_H:terH(cx,cy)+4,z=b+lv*TOWER_H,r=15;for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])box(cx+a*r-1.8,cx+a*r+1.8,cy+c*r-1.8,cy+c*r+1.8,b-8,z,C.wood,3);
+    for(let k=0;k<lv;k++){const q=b+k*TOWER_H;box(cx-r,cx+r,cy+r-1,cy+r+.6,q+7,q+10,C.wood,3);box(cx-r-.6,cx-r+1,cy-r,cy+r,q+12,q+15,C.wood,3);box(cx+r-1,cx+r+.6,cy-r,cy+r,q+12,q+15,C.wood,3);}
+    box(cx-r-4,cx+r+4,cy-r-4,cy+r+4,z-2.6,z-.3,C.woodL,3);for(const[a,b2,c,d]of[[-r-4,r+4,r+2.6,r+4],[-r-4,-r-2.6,-r-4,r+4],[r+2.6,r+4,-r-4,r+4]])box(cx+a,cx+b2,cy+c,cy+d,z,z+5.5,C.woodL,3);}
+   if(t===T.CAMP&&!G.ramp[i]&&!lv&&((tx*7+ty*13+G.M.seed)%9===0)){const w=15+R()*4,d=12+R()*3,hh=21+R()*5,ox=cx+(R()-.5)*10,oy=cy+(R()-.5)*10,z=terH(ox,oy)-1,A=[ox-w,oy+d,z],B=[ox+w,oy+d,z],E=[ox+w,oy-d,z],Fv=[ox-w,oy-d,z],g=[ox-w*.8,oy,z+hh],k=[ox+w*.8,oy,z+hh];const tc=G.own[i]===2?[.80,.86,.90]:[.95,.88,.78];quad(A,g,k,B,tc,0);quad(E,k,g,Fv,tc,0);quad(Fv,g,A,A,C.woodL,0);quad(B,k,E,E,[.62,.52,.40],0);quad([ox-4.5,oy+d+.4,z],[ox,oy+d*.42+.6,z+hh*.60],[ox,oy+d*.42+.6,z+hh*.60],[ox+4.5,oy+d+.4,z],C.dark,0);box(ox-w*.8-1,ox+w*.8+1,oy-1,oy+1,z+hh-1.2,z+hh+1.2,C.wood,3);const fc=G.own[i]===2?[.17,.32,.45]:[.68,.17,.12];box(ox+w*.8,ox+w*.8+1.2,oy-.6,oy+.6,z+hh,z+hh+15,C.dark,0);quad([ox+w*.8+1,oy,z+hh+15],[ox+w*.8+1,oy,z+hh+8],[ox+w*.8+10,oy+1,z+hh+9],[ox+w*.8+10,oy+1,z+hh+13],fc,0);}}
+  for(const o of G.gates){const x0=o.tx*TS,y0=o.ty*TS,cx=x0+TS/2,cy=y0+TS/2,hz=at(o.tx-1,o.ty)===T.WALL||at(o.tx+1,o.ty)===T.WALL||at(o.tx-1,o.ty)===T.RUBBLE,w=ww*.62,zt=WALL_H+4,bx=(a,b,z0,z1,col,k,top,q)=>{q=q||w;if(hz)box(x0+a,x0+b,cy-q,cy+q,z0,z1,col,k,top);else box(cx-q,cx+q,y0+a,y0+b,z0,z1,col,k,top);};
+   bx(-3,9,-6,zt,C.brick,1,C.brickT);bx(TS-9,TS+3,-6,zt,C.brick,1,C.brickT);
+   if(o.hp>0){bx(9,TS-9,zt-9,zt,C.brick,1,C.brickT);bx(9,TS-9,-4,zt-9,C.wood,3,null,3);for(const a of[14,19.2,24.4])bx(a,a+1.6,2,zt-12,C.dark,0,null,3.6);
+    const W=hz?TS*1.02:w*1.75,Dd=hz?w*1.75:TS*1.02;box(cx-W/2,cx+W/2,cy-Dd/2,cy+Dd/2,zt,zt+3,C.woodL,3);for(const a of[-1,1])for(const b of[-1,1])box(cx+a*W*.40-1.5,cx+a*W*.40+1.5,cy+b*Dd*.40-1.5,cy+b*Dd*.40+1.5,zt+3,zt+18,C.red,3);
+    box(cx-W*.34,cx+W*.34,cy-Dd*.34,cy+Dd*.34,zt+3,zt+17,C.red,3);roof(cx,cy,W,Dd,zt+16,zt+27,9);box(cx-W*.26,cx+W*.26,cy-Dd*.26,cy+Dd*.26,zt+22,zt+32,C.red,3);roof(cx,cy,W*.62,Dd*.62,zt+31,zt+47,8);}
+   else for(let k=0;k<9;k++){const a=6+R()*28,b=(R()-.5)*22,px=hz?x0+a:cx+b,py=hz?cy+b:y0+a,s=2+R()*4;box(px-s*1.8,px+s*1.8,py-s*.5,py+s*.5,-2,1+R()*4,R()<.5?C.wood:C.dark,3);}}
+  const a=new Float32Array(S);S=[];strN=a.length/10;if(!strB){gl.bindVertexArray(null);strB=vb(a);strV=vao([[strB,0,3,40,0],[strB,1,3,40,12],[strB,2,4,40,24]]);strDepV=vao([[strB,0,3,40,0]]);}else{gl.bindBuffer(gl.ARRAY_BUFFER,strB);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);}
+  shadowKey='';}
+
+ /* ---------- 林木 ---------- */
+ let trees=[];
+ function buildTrees(G){const R=rng(G.M.seed*13+5);trees=[];const m=G.map,add=(x,y,z,s,v,i)=>trees.push([x,y,z,s,v,R()<.5?-1:1,R(),i]);
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const i=ty*MW+tx,t=m[i];if(t===T.FOREST){const n=5+(R()*3|0),pine=nz(tx*40,ty*40,1/170)>.5;for(let k=0;k<n;k++){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,terH(x,y)-1,.78+R()*.42,(R()<.78?pine:!pine)?R()*3|0:3+(R()<.05?2:R()*2|0),i);}}
+   else if((t===T.CLIFF&&R()<.75)||(t===T.HILL&&R()<.13)){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,terH(x,y)-2,.44+R()*.24,R()*3|0,-1);}
+   else if(t===T.MARSH)for(let k=0;k<3;k++){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,terH(x,y)-1,.34+R()*.18,R()<.6?9:8,-1);}
+   if(t===T.PLAIN||t===T.BURNT){const f=fbm(tx*TS,ty*TS,1/260);for(let k=0;k<3;k++)if(R()<(f-.36)*1.5){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,terH(x,y)-1,.17+R()*.13,R()<.86?8:11,-1);}if(R()<.035){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,terH(x,y)-1.5,.16+R()*.2,10,-1);}
+    let near=false;for(let j=-1;j<=1&&!near;j++)for(let q=-1;q<=1;q++){const X=tx+q,Y=ty+j;if(X>=0&&Y>=0&&X<MW&&Y<MH&&m[Y*MW+X]===T.RIVER){near=true;break;}}if(near)for(let k=0;k<4;k++)if(R()<.62){const x=(tx+R())*TS,y=(ty+R())*TS;add(x,y,Math.max(WATER,terH(x,y))-1,.30+R()*.22,R()<.7?9:8,-1);}}
+   if(t===T.PLAIN&&R()<.012&&!G.units.some(u=>Math.hypot(u.x-tx*TS,u.y-ty*TS)<120))add((tx+.5)*TS,(ty+.5)*TS,terH((tx+.5)*TS,(ty+.5)*TS)-1,.7+R()*.25,3+(R()*3|0),-1);}
+  for(let k=0;k<1500;k++){const x=-760+R()*(WW+1520),y=-820+R()*(WH+1150);if(x>-30&&x<WW+30&&y>-30&&y<WH+30)continue;if(smp(fld.river,x,y)>.1||fbm(x,y,1/210)<.47)continue;const q=height(x,y);if(q.h>120)continue;add(x,y,q.h-2,.6+R()*.45,R()<.7?R()*3|0:3+(R()*3|0),-1);}
+  trees.sort((a,b)=>a[1]-b[1]);fillTrees(G);}
+ let treeKey=-1;
+ function fillTrees(G){tre.n=0;for(const t of trees){let v=t[4];if(t[7]>=0&&G.map[t[7]]!==T.FOREST){if(t[6]<.45)continue;v=6+(t[6]>.72?1:0);}push(tre,t[0],t[1],t[2],t[3],v,0,t[5],1,0,0,t[6],0);}flush(tre);treeKey=G.burntL.length;}
+
+ /* ---------- 相机 ---------- */
+ const cam={W:800,H:600,x:0,y:0,z:1,f:1,D:1,sn:1,cs:0,ey:0,eh:0,near:1,far:2,vp:new Float32Array(16)};
+ function camera(W,H,fx,fy,z){const t=ss(.42,1.9,z),el=mix(51,35,t)*PI/180,c=cam;c.W=W;c.H=H;c.x=fx;c.y=fy;c.z=z;c.sn=Math.sin(el);c.cs=Math.cos(el);c.f=(Math.max(H,420)/2)/Math.tan(FOV/2);c.D=c.f/z;c.ey=fy+c.D*c.cs;c.eh=c.D*c.sn;c.near=c.D*.35;c.far=c.D*2.2+900;
+  const a=2*c.f/W,b=2*c.f/H,A=(c.far+c.near)/(c.far-c.near),B=-2*c.far*c.near/(c.far-c.near),s=c.sn,k=c.cs,v=c.vp;
+  // 前向 (0,-k,-s)，上向 (0,-s,k)
+  const wy=-k,wz=-s,w0=k*c.ey+s*c.eh;v.fill(0);v[0]=a;v[12]=-a*fx;v[5]=-b*s;v[9]=b*k;v[13]=b*(s*c.ey-k*c.eh);v[6]=A*wy;v[10]=A*wz;v[14]=A*w0+B;v[7]=wy;v[11]=wz;v[15]=w0;}
+ function project(x,y,z){const c=cam,dy=y-c.ey,dz=z-c.eh,w=-c.cs*dy-c.sn*dz,s=c.f/w;return{x:c.W/2+(x-c.x)*s,y:c.H/2-(-c.sn*dy+c.cs*dz)*s,s};}
+ function unproject(sx,sy){const c=cam,a=(sx-c.W/2)/c.f,b=-(sy-c.H/2)/c.f,dx=a,dy=-c.cs-b*c.sn,dz=-c.sn+b*c.cs;const at=t=>[c.x+dx*t,c.ey+dy*t,c.eh+dz*t];
+  if(dz>-1e-3)return{x:cl(c.x,0,WW-1),y:0};let t0=(170-c.eh)/dz,t1=(-16-c.eh)/dz,n=70,pt=t0,hit=t1;
+  for(let i=1;i<=n;i++){const t=mix(t0,t1,i/n),p=at(t);if(p[0]>=0&&p[0]<WW&&p[1]>=0&&p[1]<WH&&p[2]<=h(p[0],p[1])){let lo=pt,hi=t;for(let k=0;k<9;k++){const m=(lo+hi)/2,q=at(m);if(q[2]<=h(cl(q[0],0,WW-1),cl(q[1],0,WH-1)))hi=m;else lo=m;}hit=hi;break;}pt=t;if(i===n)hit=-c.eh/dz;}
+  const p=at(hit);return{x:cl(p[0],0,WW-1),y:cl(p[1],0,WH-1)};}
+
+ // 与海拔 0 的平面求交：平移、缩放时锚定手指，不受山势起伏干扰
+ function plane(sx,sy){const c=cam,a=(sx-c.W/2)/c.f,b=-(sy-c.H/2)/c.f,t=-c.eh/Math.min(-.12,-c.sn+b*c.cs);return{x:c.x+a*t,y:c.ey+(-c.cs-b*c.sn)*t};}
+
+ /* ---------- 缎带：贴地的圈、路线、射程 ---------- */
+ const rv=(x,y,z,u,v,d,s,c)=>{if(rib.n>=RMAX)return;const o=rib.n++*11,D=rib.data;D[o]=x;D[o+1]=y;D[o+2]=z;D[o+3]=u;D[o+4]=v;D[o+5]=d;D[o+6]=s;D[o+7]=c[0];D[o+8]=c[1];D[o+9]=c[2];D[o+10]=c[3];};
+ function ribbon(pts,w,col,dash,sp){let L=0;const n=pts.length;const nor=i=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;return[-dy/l*w,dx/l*w];};let pn=nor(0);
+  const hz=(x,y)=>h(cl(x,0,WW-1),cl(y,0,WH-1))+1.6;
+  for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i],q=nor(i),l=Math.hypot(b[0]-a[0],b[1]-a[1]),L2=L+l;const p=[[a[0]-pn[0],a[1]-pn[1],L,-1],[a[0]+pn[0],a[1]+pn[1],L,1],[b[0]-q[0],b[1]-q[1],L2,-1],[b[0]+q[0],b[1]+q[1],L2,1]];for(const k of[0,1,2,2,1,3]){const v=p[k];rv(v[0],v[1],hz(v[0],v[1]),v[2],v[3],dash||0,sp||0,col);}L=L2;pn=q;}}
+ const circle=(x,y,r,n)=>{const p=[];for(let i=0;i<=n;i++){const a=i/n*TAU;p.push([x+Math.cos(a)*r,y+Math.sin(a)*r]);}return p;};
+
+ /* ---------- 载入一局 ---------- */
+ let shadowKey='',strKey='',dirty=[],parts=[],lastNow=0;
+ function load(G){Gm=G;map=G.map;const R=rng(G.M.seed*101+17);NZ=new Float32Array(4096);for(let i=0;i<4096;i++)NZ[i]=R();const F=()=>new Float32Array(MW*MH);fld={hill:F(),cliff:F(),river:F(),ford:F(),flat:F()};
+  for(let i=0;i<MW*MH;i++){const t=map[i];if(t===T.HILL)fld.hill[i]=G.elev[i]*1.12;if(t===T.CLIFF)fld.cliff[i]=1;if(t===T.RIVER||t===T.FORD)fld.river[i]=1;if(t===T.FORD)fld.ford[i]=1.4;if(t===T.WALL||t===T.CAMP||t===T.GATE||t===T.RUBBLE||t===T.ROAD)fld.flat[i]=1;}
+  buildTerrain();if(tGround)gl.deleteTexture(tGround);tGround=upload(G.ground,{mip:1});buildStruct(G);strKey=sKey(G);buildTrees(G);dirty=[];parts=[];lightT=-9;clouds=[];
+  const Q=rng(G.M.seed+3);for(let k=0;k<54;k++){const e=Q();let x,y;if(e<.62){x=-300+Q()*(WW+600);y=-90-Q()*430;}else{x=Q()<.5?-100-Q()*420:WW+100+Q()*420;y=Q()*WH;}clouds.push([x,y,24+Q()*70,170+Q()*210,Q()*TAU,.20+Q()*.26,3+Q()*5]);}
+  for(let i=0;i<MW*MH;i++)if(map[i]===T.CLIFF&&Q()<.16)clouds.push([(i%MW+.5)*TS,((i/MW|0)+.2)*TS,34+Q()*22,58+Q()*50,Q()*TAU,.16+Q()*.12,1.2]);}
+ let clouds=[];
+ const sKey=G=>{let k=0;for(let i=0;i<MW*MH;i++)if(G.tower[i])k=(k*31+i*4+G.tower[i])|0;return k+'|'+G.breachL.length+'|'+G.gates.map(g=>g.hp>0?1:0).join('');};
+ const touch=(x,y,r)=>{if(dirty.length<40)dirty.push([x,y,r]);};
+ function patchGround(G){if(!dirty.length||!G.ground)return;gl.bindTexture(gl.TEXTURE_2D,tGround);for(const[x,y,r]of dirty.splice(0,6)){const x0=cl(Math.floor(x-r),0,WW-2),y0=cl(Math.floor(y-r),0,WH-2),w=Math.min(WW-x0,Math.ceil(r*2)),hh=Math.min(WH-y0,Math.ceil(r*2));tmp.width=w;tmp.height=hh;tmpx.drawImage(G.ground,x0,y0,w,hh,0,0,w,hh);gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,gl.RGBA,gl.UNSIGNED_BYTE,tmp);}gl.generateMipmap(gl.TEXTURE_2D);}
+
+ /* ---------- 画面缓冲（多重采样） ---------- */
+ let fb=null,rw=0,rh=0,scale=1,msaa=4,slow=0,acc=0,nf=0;
+ function buffers(w,h_){if(fb&&rw===w&&rh===h_&&fb.ms===msaa)return;if(fb){for(const t of[fb.tc,fb.td])gl.deleteTexture(t);for(const f of[fb.f,fb.m])if(f)gl.deleteFramebuffer(f);for(const r of[fb.rc,fb.rd])if(r)gl.deleteRenderbuffer(r);}
+  rw=w;rh=h_;const q={ms:msaa};q.tc=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h_,0,gl.RGBA,gl.UNSIGNED_BYTE,null);q.td=tex({near:1});gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH24_STENCIL8,w,h_,0,gl.DEPTH_STENCIL,gl.UNSIGNED_INT_24_8,null);
+  q.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,q.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,q.tc,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,q.td,0);
+  if(msaa){const n=Math.min(msaa,gl.getParameter(gl.MAX_SAMPLES));q.rc=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h_);q.rd=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.rd);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH24_STENCIL8,w,h_);
+   q.m=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,q.m);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,q.rc);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,q.rd);}
+  fb=q;}
+
+ /* ---------- 日影 ---------- */
+ const SM=new Float32Array(16);
+ function sunMat(s){let rx=-s[1],ry=s[0],l=Math.hypot(rx,ry)||1;rx/=l;ry/=l;const ux=-s[2]*ry,uy=s[2]*rx,uz=s[0]*ry-s[1]*rx;let a=1e9,b=-1e9,c=1e9,d=-1e9,e=1e9,f=-1e9;for(const x of[-60,WW+60])for(const y of[-60,WH+60])for(const z of[-16,130]){const p=x*rx+y*ry,q=x*ux+y*uy+z*uz,r=-(x*s[0]+y*s[1]+z*s[2]);a=Math.min(a,p);b=Math.max(b,p);c=Math.min(c,q);d=Math.max(d,q);e=Math.min(e,r);f=Math.max(f,r);}
+  const A=2/(b-a),B=2/(d-c),Cz=2/(f-e),M=SM;M.fill(0);M[0]=rx*A;M[4]=ry*A;M[12]=-(a+b)/(b-a);M[1]=ux*B;M[5]=uy*B;M[9]=uz*B;M[13]=-(c+d)/(d-c);M[2]=-s[0]*Cz;M[6]=-s[1]*Cz;M[10]=-s[2]*Cz;M[14]=-(e+f)/(f-e);M[15]=1;}
+ function drawShadow(){gl.bindFramebuffer(gl.FRAMEBUFFER,fShadow);gl.viewport(0,0,SMN,SMN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P.dep.p);gl.uniformMatrix4fv(P.dep.u.uVP,false,SM);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
+  gl.bindVertexArray(terDepV);gl.drawElements(gl.TRIANGLES,terN,gl.UNSIGNED_INT,0);if(strN){gl.bindVertexArray(strDepV);gl.drawArrays(gl.TRIANGLES,0,strN);}gl.disable(gl.POLYGON_OFFSET_FILL);}
+
+ function light(G,now){if(now-lightT<.12&&now>=lightT)return;lightT=now;const dk=env.dark();lx.globalCompositeOperation='source-over';lx.fillStyle='#000';lx.fillRect(0,0,LW,LH);if(dk>.02){lx.globalCompositeOperation='lighter';const s=LW/WW;const sp=(x,y,r,a,col)=>{const g=lx.createRadialGradient(x*s,y*s,r*s*.12,x*s,y*s,r*s);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');lx.fillStyle=g;lx.fillRect((x-r)*s,(y-r)*s,2*r*s,2*r*s);};
+   for(const u of G.units)if(u.side===env.me()){sp(u.x,u.y,env.visionOf(u),.92,'0,0,255');sp(u.x,u.y,95,.62+.06*Math.sin(now*9+u.id),'255,0,90');}
+   for(const g of G.gates)if(g.hp>0)sp(g.x,g.y,110,.5,'255,0,90');for(const[i]of G.fires)sp((i%MW+.5)*TS,((i/MW|0)+.5)*TS,190,.75+.2*Math.sin(now*11+i),'255,0,255');}
+  gl.bindTexture(gl.TEXTURE_2D,tLight);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lCv);}
+
+ /* ---------- 兵马 ---------- */
+ const uh=u=>h(u.x,u.y);
+ function army(G,now){sol.n=0;const L=[];
+  for(const u of G.units){const ty=u.type,al=u.visA*(u.state==='rout'?.62:u.hidden?.6:1);if(al<=.02)continue;const cart_=ty==='liang',cav=ty==='qi',k=cart_?3:cl(Math.round(u.n/(cav?150:105)),4,60),r=u.r,cs=Math.cos(u.face),sn=Math.sin(u.face);
+   const lay=env.layout(cart_?'fang':u.fm,k,1);let mx=1;for(const p of lay)mx=Math.max(mx,Math.hypot(p[0],p[1]));const sp=cart_?17:Math.min(cav?12.5:9.6,Math.max(cav?9:6.8,r*1.08/mx));
+   const mv=u.path.length>0||u.state==='rout',atk=!mv&&(!!u.contact||u.melee||G.t-u.lastAtk<.7),fc=u.state==='rout'?u.face:u.face,c2=Math.cos(fc),s2=Math.sin(fc);
+   let d=Math.round(Math.acos(cl(s2,-1,1))/(PI/4));const flip=c2<-.02?-1:1,tm=u.side===1?0:1,row=ROW[ty]===undefined?0:ROW[ty],ct=now-(u.cheerAt===undefined?-9:u.cheerAt),at=now-(u.ackAt===undefined?-9:u.ackAt),spd=cav?10:7.5,hit=u.hitT>0?1:0;
+   for(let i=0;i<k;i++){const j=((u.id*37+i*17)%23)/23-.5,j2=((u.id*13+i*29)%19)/19-.5;let fx=lay[i][0]*sp+j*2,fy=lay[i][1]*sp+j2*2;if(atk&&!env.UT[u.kind].range)fx+=Math.max(0,Math.sin(now*5+i*2.3))*3;
+    const x=u.x+fx*cs-fy*sn,y=u.y+fx*sn+fy*cs;let hop=0;if(ct>0&&ct<1.6){const ph=ct-Math.hypot(fx,fy)*.013;if(ph>0&&ph<.44)hop=Math.sin(ph/.44*PI)*7;}if(at>0&&at<.3)hop+=Math.sin(at/.3*PI)*3;if(mv)hop+=Math.abs(Math.sin(now*spd+i*2.1))*(cav?2:1);
+    let pose=0;if(hop>3&&!mv)pose=3;else if(mv)pose=Math.sin(now*spd+i*2.1)>0?1:2;else if(atk)pose=Math.sin(now*(env.UT[u.kind].range?2.6:6)+i*1.9)>.15?3:0;
+    const cx=cl(x,1,WW-2),cy=cl(y,1,WH-2);
+    if(cart_)L.push([y,x,y,h(cx,cy)+hop,.98,tm,8,flip,al,tm?0:1,hit,.5+j]);else L.push([y,x,y,h(cx,cy)+hop,(cav?1.12:.90)*(1+j*.07),d*4+pose,tm*4+row,flip,al,tm?0:1,hit,.5+j]);}
+   if(u.general){const x=u.x+cs*(r*.25),y=u.y+sn*(r*.25);L.push([y+1,x,y,uh(u)+(mv?Math.abs(Math.sin(now*8))*1.5:0),1.42,4+tm*5+d,8,flip,al,tm?0:1,hit,.6]);}}
+  L.sort((a,b)=>a[0]-b[0]);for(const a of L)push(sol,a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],0);flush(sol);}
+
+ /* ---------- 烟尘火 ---------- */
+ function smoke(G,now){const dt=cl(now-lastNow,0,.05);lastNow=now;const R=Math.random,wx=Math.cos(G.wind)*(8+G.windStr*9),wy=Math.sin(G.wind)*(8+G.windStr*9),run=!G.paused;puf.n=0;
+  if(run){for(const[i]of G.fires){const x=(i%MW+R())*TS,y=((i/MW|0)+R())*TS;if(R()<dt*13)parts.push({k:0,x,y:y+6,z:terH(x,y)+6+R()*(map[i]===T.FOREST?40:8),vx:wx*.25,vy:wy*.25,vz:24+R()*22,l:.55+R()*.35,L:.85,s:24+R()*20,r:0});if(R()<dt*3.4)parts.push({k:1,x,y,z:terH(x,y)+26,vx:wx,vy:wy,vz:20+R()*14,l:2.8,L:2.8,s:24+R()*18,r:R()*6});}
+   if(G.weather!=='rain')for(const u of G.units)if(u.path.length&&u.visA>.4&&R()<dt*(u.type==='qi'?8:2.2)*(u.march?1.8:1)){const a=R()*TAU,x=u.x-Math.cos(u.face)*u.r*.7+Math.cos(a)*u.r*.5,y=u.y-Math.sin(u.face)*u.r*.7+Math.sin(a)*u.r*.4;parts.push({k:2,x,y,z:h(cl(x,1,WW-2),cl(y,1,WH-2))+3,vx:wx*.3,vy:wy*.3,vz:5,l:1.3,L:1.3,s:12+R()*9,r:R()*6});}
+   for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;}parts=parts.filter(p=>p.l>0);if(parts.length>1500)parts.splice(0,parts.length-1500);}
+  for(const c of clouds){const x=((c[0]+now*c[6]+900)%(WW+1800)+WW+1800)%(WW+1800)-900;const cliffC=c[6]<2;push(puf,cliffC?c[0]+Math.sin(now*.12+c[4])*16:x,c[1],c[2],c[3],1,2.1,Math.sin(c[4])*.1,0,.955,.93,.86,c[5]);}
+  for(const p of parts){const t=p.l/p.L;if(p.k===0)push(puf,p.x,p.y,p.z,p.s*(.55+.6*t),2,.75,Math.sin(now*7+p.s)*.16,1,.93,.30+.34*t,.12,.85*Math.min(1,t*2));else if(p.k===1)push(puf,p.x,p.y,p.z,p.s*(2.1-t*1.2),1,1,p.r,0,.17,.165,.17,.40*t);else push(puf,p.x,p.y,p.z,p.s*(1.9-t),1,1.2,p.r,0,.74,.65,.50,.26*t);}
+  for(const p of G.parts)push(puf,p.x,p.y,h(cl(p.x,1,WW-2),cl(p.y,1,WH-2))+7,p.r*2.5,3,1,p.x,0,.10,.09,.09,Math.min(1,p.l*2.2)*.75);
+  flush(puf);}
+
+ /* ---------- 贴地标记 ---------- */
+ const RED=[.75,.15,.10],BLK=[.10,.09,.08],BLU=[.18,.33,.45],OCH=[.62,.44,.22];
+ function marks(G,now){rib.n=0;
+  for(const p of G.points){const c=p.side===1?RED:BLU;ribbon(circle(p.x,p.y,30,30),2,[...c,.5]);if(p.prog>0){const q=circle(p.x,p.y,37,40);ribbon(q.slice(0,Math.max(2,Math.round(41*p.prog))),3.6,[...(p.side===1?BLU:RED),.95]);}}
+  for(const u of G.sel){ribbon(circle(u.x,u.y,u.r*1.16+7,44),2.5,[...RED,.95],15,11);const R=env.UT[u.kind].range?env.rangeOf(u):u.gear==='cata'?env.bombR(u):0;if(R)ribbon(circle(u.x,u.y,R,90),1.6,[...RED,.5],13,0);
+   if(u.path.length){const pts=[[u.x,u.y]];let a=pts[0];for(const p of u.path){const l=Math.hypot(p.x-a[0],p.y-a[1]),n=Math.max(1,Math.ceil(l/16));for(let k=1;k<=n;k++)pts.push([mix(a[0],p.x,k/n),mix(a[1],p.y,k/n)]);a=[p.x,p.y];}ribbon(pts,1.9,[...BLK,.62],13,18);const e=u.path[u.path.length-1];ribbon(circle(e.x,e.y,8,14),1.8,[...RED,.8]);}}
+  for(const u of G.units){const q=u.build||u.make;if(q&&u.visA>.2){const c=circle(u.x,u.y,u.r+13,44);ribbon(c.slice(0,Math.max(2,Math.round(45*q.t))),3.2,[...OCH,.95]);}}
+  for(const r of G.rings){const c=r.c===env.INK?BLK:RED;ribbon(circle(r.x,r.y,6+r.t*52,36),3.2*(1-r.t/.6)+.6,[...c,1-r.t/.6]);}
+  if(rib.n){gl.bindBuffer(gl.ARRAY_BUFFER,rib.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,rib.data,0,rib.n*11);}}
+
+ /* ---------- 每帧 ---------- */
+ let mist=0,rain=0;
+ function draw(G,now,dpr){if(gl.isContextLost())return;Gm=G;map=G.map;const t0=performance.now(),dt=cl(now-lastNow,0,.1);
+  const mxp=env.touch()?1.7e6:2.6e6,ps=Math.min(1,Math.sqrt(mxp/(cam.W*cam.H*dpr*dpr)))*scale,w=Math.max(2,Math.round(cam.W*dpr*ps)),hh=Math.max(2,Math.round(cam.H*dpr*ps));if(canvas.width!==w||canvas.height!==hh){canvas.width=w;canvas.height=hh;}
+  const k=sKey(G);if(k!==strKey){strKey=k;buildStruct(G);}if(treeKey!==G.burntL.length)fillTrees(G);patchGround(G);
+  const hr=env.hour(),dk=env.dark(),day=cl((hr-2.6)/6.8,0,1),az=mix(.98,-.98,day),up=.52+.62*Math.sin(day*PI);let s=dk>.6?[-.45,-.28,.85]:[az,-.34,up];const sl=Math.hypot(...s);s=s.map(v=>v/sl);
+  const warm=1-Math.sin(day*PI);mist+=((G.weather==='fog'?1:0)-mist)*Math.min(1,dt*.9);rain+=((G.weather==='rain'?1:0)-rain)*Math.min(1,dt*.9);const dull=Math.max(mist*.8,rain*.75);
+  const amb=[mix(.625,.60,warm)+dull*.17,mix(.65,.61,warm)+dull*.17,mix(.70,.67,warm)+dull*.15],sc=[mix(.42,.53,warm)*(1-dull*.62),mix(.395,.41,warm)*(1-dull*.62),mix(.345,.25,warm)*(1-dull*.6)];
+  const sk=s.map(v=>v.toFixed(2)).join();if(sk!==shadowKey){shadowKey=sk;const q=s.map(v=>+v.toFixed(2));sunMat(q);drawShadow();}
+  light(G,now);marks(G,now);army(G,now);smoke(G,now);
+  buffers(w,hh);gl.bindFramebuffer(gl.FRAMEBUFFER,fb.m||fb.f);gl.viewport(0,0,w,hh);const pap=[.925,.90,.82],nm=mix(1,.2,dk);gl.clearColor(pap[0]*nm,pap[1]*nm,pap[2]*mix(1,.3,dk),0);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilMask(255);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+  const bind=(u,t)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);};bind(0,tNoise);bind(1,tLight);bind(2,tShadow);
+  const upv=[0,-.34*cam.sn/.7,.94];{const l=Math.hypot(...upv);upv[1]/=l;upv[2]/=l;}
+  const use=(p)=>{const u=p.u;gl.useProgram(p.p);const f=(n,v)=>{if(u[n]!==undefined)gl.uniform1f(u[n],v);},i=(n,v)=>{if(u[n]!==undefined)gl.uniform1i(u[n],v);},v3=(n,v)=>{if(u[n]!==undefined)gl.uniform3f(u[n],v[0],v[1],v[2]);};
+   if(u.uVP!==undefined)gl.uniformMatrix4fv(u.uVP,false,cam.vp);if(u.uSM!==undefined)gl.uniformMatrix4fv(u.uSM,false,SM);i('uNoise',0);i('uLight',1);i('uShadow',2);i('uGround',3);i('uInfo',3);i('uTex',3);v3('uSun',s);v3('uSunC',sc);v3('uAmb',amb);v3('uPaper',pap);v3('uUp',upv);if(u.uMap!==undefined)gl.uniform2f(u.uMap,WW,WH);f('uTime',now%3600);f('uDark',dk);f('uMist',mist);f('uRain',rain);return{f,u};};
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
+  use(P.ter);bind(3,tGround);gl.bindVertexArray(terV);gl.drawElements(gl.TRIANGLES,terN,gl.UNSIGNED_INT,0);
+  if(strN){use(P.str);gl.bindVertexArray(strV);gl.drawArrays(gl.TRIANGLES,0,strN);}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,false);
+  if(hasWater){use(P.wat);bind(3,tInfo);gl.depthMask(false);gl.bindVertexArray(watV);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+  // 投影（模板防叠加）
+  const spr=(B,tx,mode,cell,sz,wind,cut)=>{const q=use(P.spr);bind(3,tx);gl.uniform4f(q.u.uCell,cell[0],cell[1],cell[2],0);gl.uniform2f(q.u.uSz,sz[0],sz[1]);q.f('uMode',mode);q.f('uWind',wind);q.f('uCut',cut);gl.bindVertexArray(B.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,B.n);};
+  const cS=[CW/2048,CH/1024,6/CH],zS=[23.5,25.8],cT=[1/12,1,8/200],zT=[52,65],wd=.5*G.windStr;
+  gl.depthMask(false);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);spr(tre,tTree,1,cT,zT,wd,.4);spr(sol,tSol,1,cS,zS,0,.4);gl.disable(gl.STENCIL_TEST);
+  if(rib.n){use(P.rib);gl.bindVertexArray(rib.v);gl.drawArrays(gl.TRIANGLES,0,rib.n);}
+  gl.depthMask(true);if(msaa)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);spr(tre,tTree,0,cT,zT,wd,.30);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.clear(gl.STENCIL_BUFFER_BIT);gl.enable(gl.STENCIL_TEST);gl.depthMask(false);gl.depthFunc(gl.GREATER);spr(sol,tSol,2,cS,zS,0,.45);gl.depthFunc(gl.LEQUAL);gl.disable(gl.STENCIL_TEST);
+  gl.depthMask(true);spr(sol,tSol,0,cS,zS,0,.30);
+  gl.depthMask(false);use(P.puf);bind(3,tFx);gl.bindVertexArray(puf.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,puf.n);
+  gl.disable(gl.BLEND);gl.colorMask(true,true,true,true);gl.depthMask(true);
+  if(fb.m){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb.f);gl.blitFramebuffer(0,0,w,hh,0,0,w,hh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,w,hh,0,0,w,hh,gl.DEPTH_BUFFER_BIT,gl.NEAREST);}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,hh);gl.disable(gl.DEPTH_TEST);gl.useProgram(P.post.p);const pu=P.post.u;bind(0,fb.tc);bind(1,fb.td);bind(2,tNoise);gl.uniform1i(pu.uCol,0);gl.uniform1i(pu.uDep,1);gl.uniform1i(pu.uNoise,2);gl.uniform2f(pu.uPx,1/w,1/hh);gl.uniform2f(pu.uNF,cam.near,cam.far);const res=w/cam.W;gl.uniform1f(pu.uW,cl(.95*res*Math.sqrt(cam.z),.8,2.6));gl.uniform1f(pu.uSc,res);gl.uniform1f(pu.uDark,dk);if(pu.uTime!==undefined)gl.uniform1f(pu.uTime,now);
+  if(!qPost)qPost=vao([[qCen,0,2,0,0]]);gl.bindVertexArray(qPost);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);}
+ let qPost=null;
+ /* 自动降档：连续掉帧时先关多重采样，再降分辨率 */
+ function pace(ms){if(ms>500)return;acc+=ms;nf++;if(nf<45)return;const a=acc/nf;acc=0;nf=0;if(a>36){if(++slow>=2){slow=0;if(msaa)msaa=0;else if(scale>.55)scale=Math.max(.5,scale*.8);}}else slow=0;}
+ return{load,camera,project,unproject,plane,h,draw,touch,pace,cam,gl,get level(){return{msaa,scale};},lost:()=>gl.isContextLost()};
+}
+return{create};
+})();
+
+</script>
 <script>
 'use strict';
 (()=>{
@@ -452,7 +1007,7 @@ let G=null;
 /* ---------- 难度 ---------- */
 const PRESET=[{force:75,might:85,wit:1,pace:80},{force:100,might:100,wit:2,pace:100},{force:125,might:110,wit:3,pace:115}];
 const WIT_ZH=['守拙','常法','善谋'],WIT_EN=['Plodding','Orthodox','Cunning'];let WIT=WIT_ZH;
-const D={force:100,might:100,wit:2,pace:100,vol:70,snd:true};
+const D={force:100,might:100,wit:2,pace:100,vol:70,snd:true,gfx:3};
 try{Object.assign(D,JSON.parse(localStorage.getItem('changping-set')||'{}'));}catch(e){}
 const saveD=()=>{try{localStorage.setItem('changping-set',JSON.stringify(D));}catch(e){}};
 const paceName=v=>v<=85?tr('宽裕','ample'):v>=115?tr('紧迫','tight'):tr('如常','normal');
@@ -974,14 +1529,15 @@ function splat(x,y){for(let i=0;i<3;i++){const a=Math.random()*TAU,v=20+Math.ran
 function volley(u,t,fire){if(NET.role==='host'&&(u.side===2||u.vis||t.side===2))fx([0,Math.round(u.x),Math.round(u.y),Math.round(t.x),Math.round(t.y),fire?1:0]);const n=fire?3:5;for(let i=0;i<n;i++){const j=u.r*.7,k=(t.r||10)*.7;G.arrows.push({x0:u.x+(Math.random()-.5)*j*2,y0:u.y+(Math.random()-.5)*j*2,x1:t.x+(Math.random()-.5)*k*2,y1:t.y+(Math.random()-.5)*k*2,t:-i*.05,d:.45,fire});}}
 function ring(x,y,c){if(ACT!==ME)return;G.rings.push({x,y,c,t:0});}
 function stain(x,y,r){fx([4,Math.round(x),Math.round(y),Math.round(r)]);const c=G.gctx;if(!c)return;c.save();for(let i=0;i<9;i++){const a=Math.random()*TAU,d=Math.random()*r;c.fillStyle='rgba(30,27,24,'+(.05+Math.random()*.1)+')';c.beginPath();c.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,3+Math.random()*r*.5,0,TAU);c.fill();}
- c.strokeStyle='rgba(30,27,24,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(x-6,y+4);c.lineTo(x+7,y-3);c.moveTo(x+2,y-8);c.lineTo(x-1,y+6);c.stroke();c.restore();}
+ c.strokeStyle='rgba(30,27,24,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(x-6,y+4);c.lineTo(x+7,y-3);c.moveTo(x+2,y-8);c.lineTo(x-1,y+6);c.stroke();c.restore();if(G3)G3.touch(x,y,r*2+6);}
 
 /* ---------- 水墨地形 ---------- */
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function paintGround(){
  const cv=G.ground=mkCanvas(WW,WH),x=G.gctx=cv.getContext('2d'),R=rng32(G.M.seed*7+3),m=G.map;
- x.fillStyle=PAPER;x.fillRect(0,0,WW,WH);
- for(let i=0;i<150;i++){const px=R()*WW,py=R()*WH,r=120+R()*320,g=x.createRadialGradient(px,py,0,px,py,r);
+ x.fillStyle=G3?'#e9e2ce':PAPER;x.fillRect(0,0,WW,WH);
+ if(G3)for(let i=0;i<120;i++){const px=R()*WW,py=R()*WH,r=90+R()*260,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,['rgba(140,156,104,.17)','rgba(196,160,104,.15)','rgba(255,250,234,.26)','rgba(118,140,120,.11)'][R()*4|0]);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);}
+ else for(let i=0;i<150;i++){const px=R()*WW,py=R()*WH,r=120+R()*320,g=x.createRadialGradient(px,py,0,px,py,r);
   g.addColorStop(0,R()<.5?'rgba(120,104,78,.06)':'rgba(255,251,238,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);}
  x.strokeStyle='rgba(90,78,58,.07)';x.lineWidth=.7;x.beginPath();
  for(let i=0;i<2800;i++){const px=R()*WW,py=R()*WH,a=R()*TAU,l=4+R()*14;x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);}x.stroke();
@@ -992,7 +1548,7 @@ function paintGround(){
  for(const p of G.roadLines){trace(p);x.strokeStyle='rgba(143,106,63,.2)';x.lineWidth=9;x.stroke();
   for(let k=0;k<3;k++){x.save();x.translate((R()-.5)*5,(R()-.5)*5);trace(p);x.strokeStyle='rgba(110,80,46,'+(.22+R()*.2)+')';x.lineWidth=.8+R();x.setLineDash([6+R()*14,3+R()*9]);x.lineDashOffset=R()*30;x.stroke();x.restore();}x.setLineDash([]);}
  // 水：留白
- for(const p of G.riverLines){trace(p);x.strokeStyle='rgba(47,77,102,.10)';x.lineWidth=TS*3.1;x.stroke();x.strokeStyle='rgba(47,77,102,.13)';x.lineWidth=TS*2.6;x.stroke();
+ for(const p of G3?[]:G.riverLines){trace(p);x.strokeStyle='rgba(47,77,102,.10)';x.lineWidth=TS*3.1;x.stroke();x.strokeStyle='rgba(47,77,102,.13)';x.lineWidth=TS*2.6;x.stroke();
   x.strokeStyle='#f2eee1';x.lineWidth=TS*2.2;x.stroke();
   x.strokeStyle='rgba(47,77,102,.4)';x.lineWidth=1;
   for(let i=0;i<p.length-1;i++){const ax=(p[i][0]+.5)*TS,ay=(p[i][1]+.5)*TS,bx=(p[i+1][0]+.5)*TS,by=(p[i+1][1]+.5)*TS,L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,n=L/9|0;
@@ -1000,8 +1556,9 @@ function paintGround(){
  if(G.tilePaint){const link=pred=>{x.beginPath();for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){if(!pred(m[ty*MW+tx]))continue;const cx=(tx+.5)*TS,cy=(ty+.5)*TS;x.moveTo(cx,cy);x.lineTo(cx+.01,cy);
     for(const[ox,oy]of[[1,0],[0,1],[1,1],[-1,1]]){const nx=tx+ox,ny=ty+oy;if(nx<0||nx>=MW||ny>=MH||!pred(m[ny*MW+nx]))continue;x.moveTo(cx,cy);x.lineTo(cx+ox*TS,cy+oy*TS);}}};
   link(t=>t===ROAD||t===GATE||t===FORD);x.strokeStyle='rgba(143,106,63,.2)';x.lineWidth=9;x.stroke();x.strokeStyle='rgba(110,80,46,.42)';x.lineWidth=1.2;x.setLineDash([7,6]);x.stroke();x.setLineDash([]);
-  link(t=>t===RIVER||t===FORD);x.strokeStyle='rgba(47,77,102,.12)';x.lineWidth=TS*1.95;x.stroke();x.strokeStyle='#f2eee1';x.lineWidth=TS*1.4;x.stroke();
-  x.strokeStyle='rgba(47,77,102,.4)';x.lineWidth=1;each((t,cx,cy)=>{if(t!==RIVER)return;for(let k=0;k<2;k++){const px=cx+(R()-.5)*30,py=cy+(R()-.5)*30,l=10+R()*14;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+5,py+l/2,px-1,py+l);x.stroke();}});}
+  if(!G3){link(t=>t===RIVER||t===FORD);x.strokeStyle='rgba(47,77,102,.12)';x.lineWidth=TS*1.95;x.stroke();x.strokeStyle='#f2eee1';x.lineWidth=TS*1.4;x.stroke();
+  x.strokeStyle='rgba(47,77,102,.4)';x.lineWidth=1;each((t,cx,cy)=>{if(t!==RIVER)return;for(let k=0;k<2;k++){const px=cx+(R()-.5)*30,py=cy+(R()-.5)*30,l=10+R()*14;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+5,py+l/2,px-1,py+l);x.stroke();}});}}
+ if(G3){for(const[w,c]of[[1.7,'rgba(120,104,72,.14)'],[1.3,'rgba(96,84,60,.25)']])each((t,cx,cy)=>{if(t!==RIVER&&t!==FORD)return;x.fillStyle=c;x.beginPath();x.arc(cx,cy,TS*w*.42,0,TAU);x.fill();});}
  each((t,cx,cy)=>{if(t!==FORD)return;x.strokeStyle='rgba(143,106,63,.55)';x.lineWidth=1.3;for(let k=0;k<4;k++){const px=cx+(R()-.5)*32,py=cy+(R()-.5)*32;x.beginPath();x.moveTo(px-6,py);x.lineTo(px+6,py+(R()-.5)*2);x.stroke();}
   x.fillStyle='rgba(60,58,54,.5)';for(let k=0;k<3;k++){x.beginPath();x.arc(cx+(R()-.5)*30,cy+(R()-.5)*30,1.5+R()*1.5,0,TAU);x.fill();}});
  // 沮泽
@@ -1012,21 +1569,41 @@ function paintGround(){
  each((t,cx,cy)=>{if(t!==HILL&&t!==CLIFF&&t!==FOREST)return;const g=x.createRadialGradient(cx,cy,4,cx,cy,TS*1.15);g.addColorStop(0,t===CLIFF?'rgba(34,36,38,.3)':t===FOREST?'rgba(28,44,36,.13)':'rgba(58,60,58,.12)');g.addColorStop(1,'rgba(58,60,58,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,TS*1.15,0,TAU);x.fill();});
  // 小地图：俯视
  const mc=G.mini=mkCanvas(180,114),mx=mc.getContext('2d');mx.drawImage(cv,0,0,180,114);const ms=180/WW;
+ if(G3)each((t,cx,cy)=>{if(t!==RIVER&&t!==FORD)return;mx.fillStyle=t===FORD?'#d9d0b4':'#a9bcc0';mx.fillRect((cx-TS/2)*ms,(cy-TS/2)*ms,TS*ms+.5,TS*ms+.5);});
  each((t,cx,cy,tx,ty)=>{const col=t===FOREST?'rgba(28,44,36,.5)':t===HILL?'rgba(60,62,60,'+(.14+.13*G.elev[ty*MW+tx])+')':t===CLIFF?'rgba(24,24,24,.8)':t===WALL||t===GATE?'#22201d':null;if(!col)return;mx.fillStyle=col;mx.fillRect((cx-TS/2)*ms,(cy-TS/2)*ms,TS*ms+.5,TS*ms+.5);});
 }
-function paintRubble(i){const c=G.gctx;if(!c)return;const p=cen(i);c.fillStyle='rgba(226,219,200,.9)';c.beginPath();c.arc(p.x,p.y,23,0,TAU);c.fill();
+function paintRubble(i){const c=G.gctx;if(!c)return;const p=cen(i);if(G3)G3.touch(p.x,p.y,30);c.fillStyle='rgba(226,219,200,.9)';c.beginPath();c.arc(p.x,p.y,23,0,TAU);c.fill();
  for(let k=0;k<14;k++){c.fillStyle=k%3?'rgba(120,104,80,.8)':'rgba(34,32,29,.8)';const px=p.x+(Math.random()-.5)*36,py=p.y+(Math.random()-.5)*36,r=2+Math.random()*4;c.fillRect(px,py,r*1.4,r);}}
-function paintBurnt(i){const c=G.gctx;if(!c)return;const p=cen(i);c.fillStyle='rgba(226,219,200,.82)';c.beginPath();c.arc(p.x,p.y,25,0,TAU);c.fill();
+function paintBurnt(i){const c=G.gctx;if(!c)return;const p=cen(i);if(G3)G3.touch(p.x,p.y,32);c.fillStyle='rgba(226,219,200,.82)';c.beginPath();c.arc(p.x,p.y,25,0,TAU);c.fill();
  for(let k=0;k<9;k++){c.fillStyle='rgba(32,29,26,'+(.12+Math.random()*.22)+')';c.beginPath();c.arc(p.x+(Math.random()-.5)*36,p.y+(Math.random()-.5)*36,3+Math.random()*7,0,TAU);c.fill();}
  c.strokeStyle='rgba(30,26,22,.7)';c.lineWidth=1.2;for(let k=0;k<4;k++){const px=p.x+(Math.random()-.5)*30,py=p.y+(Math.random()-.5)*30;c.beginPath();c.moveTo(px,py);c.lineTo(px+(Math.random()-.5)*3,py-6);c.stroke();}}
 
 /* ---------- 2.5D 投影：斜俯视，纵深压缩，地势抬升 ---------- */
 const K=.62,HS=15;let NOW=0;
+/* 立体画面（src/gl.js）：G3 非空即启用；设备不支持、出错或玩家选“平面”时为空，走下面原有的 2.5D 画法。 */
+let G3=null,g3Bad=false;
+function g3Off(){G3=null;g3Bad=true;try{$('gl').hidden=true;}catch(e){}if(G){paintGround();buildProps();}}
+function g3Init(){const want=D.gfx!==2&&!g3Bad&&typeof ZLGL!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST);
+ if(!want){G3=null;try{$('gl').hidden=true;}catch(e){}return;}
+ if(!g3Init.inst){try{const cv=$('gl');g3Init.inst=ZLGL.create(cv,{TS,MW,MH,INK,UT,layout,rangeOf,bombR,visionOf,dark,hour:hourOf,me:()=>ME,touch:()=>touchy,
+   T:{PLAIN,HILL,FOREST,RIVER,FORD,ROAD,WALL,GATE,CAMP,BURNT,MARSH,CLIFF,RUBBLE}});if(g3Init.inst)cv.addEventListener('webglcontextlost',e=>{e.preventDefault();g3Off();});}catch(e){console.warn('立体画面不可用，改用平面画法：',e);}
+  if(!g3Init.inst){g3Bad=true;G3=null;try{$('gl').hidden=true;}catch(e){}return;}}
+ G3=g3Init.inst;$('gl').hidden=false;}
+function g3Load(){if(!G3)return;try{G3.load(G);}catch(e){console.warn('立体画面出错，改用平面画法：',e);g3Off();}}
+// 镜头：cam.x / cam.y / cam.z 含义不变（左上角与缩放），立体画面取其中心为焦点
+const focus=()=>({x:cam.x+W/cam.z/2,y:cam.y+H/cam.z/K/2}),lookAt=(x,y)=>{cam.x=x-W/cam.z/2;cam.y=y-H/cam.z/K/2;};
+const zMin=()=>G3?Math.max(.36,Math.min(.62,W/WW)):.45,zMax=()=>G3?2.3:1.6;
+const plane=(sx,sy)=>G3?G3.plane(sx,sy):{x:cam.x+sx/cam.z,y:cam.y+sy/cam.z/K};
+// 以屏幕一点为锚：a 点下的地面移到 b 点，同时缩放 r 倍（双指、滚轮、单指拖动同用）
+function grab(ax,ay,bx,by,r){if(G3)setCam();const a=plane(ax,ay);if(r!==1){const f=focus();cam.z=cl(cam.z*r,zMin(),zMax());lookAt(f.x,f.y);}if(G3)setCam();const b=plane(bx,by);cam.x+=cl(a.x-b.x,-600,600);cam.y+=cl(a.y-b.y,-600,600);}
+function glide(x,y){GLD={x,y};FLV=null;}
+function setCam(){const f=focus(),mx=Math.min(WW/2,W/cam.z*.36),my=Math.min(WH/2,H/cam.z/K*.27);lookAt(cl(f.x,mx,WW-mx),cl(f.y,my,WH-my*.35));const q=focus();G3.camera(W,H,q.x,q.y+VIEWSH/cam.z,cam.z);}
+let VIEWSH=0,PANH=0,MOB=false,multi=false,GLD=null,FLV=null;   // 底部命令栏遮住的一半高度：画面中心相应上移
 function buildHeights(){const hv=G.hv;for(let i=0;i<MW*MH;i++)hv[i]=G.map[i]===HILL?G.elev[i]:0;}
 function hillH(x,y){const fx=x/TS-.5,fy=y/TS-.5,x0=Math.floor(fx),y0=Math.floor(fy),ax=fx-x0,ay=fy-y0,hv=G.hv;
  const a=cl(y0,0,MH-1)*MW,b=cl(y0+1,0,MH-1)*MW,l=cl(x0,0,MW-1),r=cl(x0+1,0,MW-1);
  return((hv[a+l]*(1-ax)+hv[a+r]*ax)*(1-ay)+(hv[b+l]*(1-ax)+hv[b+r]*ax)*ay)*HS;}
-function hpx(x,y){const h=hillH(x,y),i=tileIdx(x,y);let s=G.map[i]===WALL||G.ramp[i]?2:0;const tw=G.tower[i];if(tw)s=Math.max(s,G.elev[i],1)+tw;return Math.max(h,s*HS);}
+function hpx(x,y){if(G3)return G3.h(cl(x,0,WW-1),cl(y,0,WH-1));const h=hillH(x,y),i=tileIdx(x,y);let s=G.map[i]===WALL||G.ramp[i]?2:0;const tw=G.tower[i];if(tw)s=Math.max(s,G.elev[i],1)+tw;return Math.max(h,s*HS);}
 const SPR={};
 function sprites(){if(SPR.tree)return;const R=rng32(977);
  const mk=(w,h,ox,oy,fn)=>{const cv=mkCanvas(w,h),x=cv.getContext('2d');x.translate(ox,oy);x.lineCap='round';x.lineJoin='round';fn(x);return{cv,ox,oy};};
@@ -1164,8 +1741,52 @@ function drawPoint(c,p){const gy=p.y*K-hpx(p.x,p.y);
  c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(p.x,gy);c.lineTo(p.x,gy-58);c.stroke();
  const wv=Math.sin(NOW*3)*2;c.fillStyle=p.side===1?ZHU:QING;c.beginPath();c.moveTo(p.x,gy-58);c.lineTo(p.x+14+wv,gy-56);c.lineTo(p.x+13-wv,gy-20);c.lineTo(p.x,gy-22);c.closePath();c.fill();
  c.fillStyle='#f4efe2';c.font='12px '+BRUSH;c.textAlign='center';c.textBaseline='middle';[...p.name].forEach((ch,k)=>c.fillText(ch,p.x+7,gy-48+k*13));}
+/* ---------- 立体画面之上的 2D 层：旗帜、血条、题字、箭矢、雨丝（始终可见，不被山遮挡） ---------- */
+const FLAGS=[];   // 本帧各旗在屏幕上的位置，供点选
+function flag3(c,u){const al=u.visA*(u.state==='rout'?.6:u.hidden?.7:1);if(al<=.02)return;const q=G3.project(u.x,u.y,hpx(u.x,u.y)),s=q.s;if(q.x<-60||q.x>W+60||q.y<-40||q.y>H+130)return;
+ const k=cl(Math.sqrt(s)*(touchy?1.12:1),.80,1.5),g=u.general,fw=(g?24:18)*k,fh=(g?33:25)*k,x=q.x,y=q.y,py=y-(30*s+fh+4*k),ct=NOW-(u.cheerAt===undefined?-9:u.cheerAt),wv=Math.sin(NOW*3+u.id)*1.6*k+(ct>0&&ct<1.3?Math.sin(ct*20)*5*(1-ct/1.3):0),w2=Math.sin(NOW*3+u.id+1.4)*1.3*k;
+ c.globalAlpha=al;c.lineCap='round';c.strokeStyle='rgba(238,230,208,.75)';c.lineWidth=3.4*k;c.beginPath();c.moveTo(x,y-8*s);c.lineTo(x,py-4*k);c.stroke();c.strokeStyle=INK;c.lineWidth=1.7*k;c.stroke();
+ c.fillStyle='#c9a45a';c.beginPath();c.moveTo(x-2.2*k,py-4*k);c.lineTo(x,py-10*k);c.lineTo(x+2.2*k,py-4*k);c.closePath();c.fill();
+ const col=u.type==='liang'?ZHE:u.side===1?'#b52a20':'#2c5472',path=()=>{c.beginPath();c.moveTo(x,py);c.bezierCurveTo(x+fw*.35,py-wv*.6,x+fw*.7,py+wv,x+fw,py+w2);c.lineTo(x+fw,py+fh+w2);c.lineTo(x+fw*.5,py+fh*.88+wv*.5);c.lineTo(x,py+fh);c.closePath();};
+ c.shadowColor='rgba(20,18,16,.35)';c.shadowBlur=5*k;c.shadowOffsetY=1.5*k;path();c.fillStyle=col;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ const gr=c.createLinearGradient(x,0,x+fw,0);gr.addColorStop(0,'rgba(0,0,0,.22)');gr.addColorStop(.3,'rgba(255,240,210,.14)');gr.addColorStop(.7,'rgba(0,0,0,.13)');gr.addColorStop(1,'rgba(255,240,210,.08)');c.fillStyle=gr;c.fill();
+ c.strokeStyle=g?'#d9b767':'rgba(24,20,18,.75)';c.lineWidth=(g?2:1)*k;c.stroke();
+ c.fillStyle='#f8f2e2';c.font=((g?21:16.5)*k).toFixed(1)+'px '+BRUSH;c.textAlign='center';c.textBaseline='middle';c.fillText(g?(u.side===1?'帅':'将'):UT[u.kind].ch,x+fw/2,py+fh*.45+wv*.3);
+ const mv=u.path.length>0,st=u.state==='rout'?'溃':u.death?'死':u.man?'抄':u.make?'造':u.build?'筑':u.hidden?'伏':u.hold?'守':u.march&&mv?'疾':'';
+ if(st){c.font=(14.5*k).toFixed(1)+'px '+BRUSH;c.lineWidth=3;c.strokeStyle='rgba(240,233,214,.85)';c.strokeText(st,x+fw+9*k,py+9*k);c.fillStyle=u.state==='rout'||u.death?ZHU:INK;c.fillText(st,x+fw+9*k,py+9*k);}
+ if(u.gear||u.make){c.font=(12*k).toFixed(1)+'px '+BRUSH;const t={ram:'冲',ladder:'梯',cata:'石'}[u.gear||u.make.g];c.globalAlpha=al*(u.gear?1:.5);c.fillStyle=ZHE;c.beginPath();c.arc(x-9*k,py+9*k,8*k,0,TAU);c.fill();c.fillStyle='#f8f2e2';c.fillText(t,x-9*k,py+9.5*k);c.globalAlpha=al;}
+ if(u.type!=='liang'){const bw=36*k,bx=x-bw/2+fw*.18,by=py+fh+4*k,bh=3.2*k;c.fillStyle='rgba(242,235,216,.88)';c.fillRect(bx-1,by-1,bw+2,bh*2+3.4);c.fillStyle='#2b2723';c.fillRect(bx,by,bw*cl(u.n/u.nMax,0,1),bh);c.fillStyle=u.morale<35?ZHU:'#a9803f';c.fillRect(bx,by+bh+1.2,bw*u.morale/100,bh);}
+ c.globalAlpha=1;FLAGS.push({u,x0:x-6*k,x1:x+fw+5*k,y0:py-8*k,y1:py+fh+12*k});}
+const flagAt=(sx,sy,side)=>{for(let i=FLAGS.length-1;i>=0;i--){const f=FLAGS[i],p=touchy?7:1;if(f.u.alive&&f.u.side===side&&(side===ME||f.u.vis)&&sx>=f.x0-p&&sx<=f.x1+p&&sy>=f.y0-p&&sy<=f.y1+p)return f.u;}return null;};
+function render3(){const c=ctx,g=G;cam.z=cl(cam.z,zMin(),zMax());setCam();c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ const t0=performance.now();try{G3.draw(g,NOW,dpr);}catch(e){console.warn('立体画面出错，改用平面画法：',e);g3Off();return;}
+ const P=(x,y,h)=>G3.project(x,y,h);
+ // 题字
+ for(const L of g.M.labels||[]){const lx=L.x*TS,ly=L.y*TS,q=P(lx,ly,hpx(lx,ly)+4),s=(L.s||30)*q.s;if(s<9)continue;c.font=s.toFixed(1)+'px '+BRUSH;c.textAlign='center';c.textBaseline='middle';c.lineWidth=s*.12;c.strokeStyle='rgba(240,233,214,.45)';c.fillStyle='rgba(29,27,25,.66)';[...L.t].forEach((ch,k)=>{c.strokeText(ch,q.x,q.y+k*s*1.02-s*.4);c.fillText(ch,q.x,q.y+k*s*1.02-s*.4);});}
+ // 箭矢、飞石
+ c.lineCap='round';for(const a of g.arrows){if(a.t<0)continue;if(a.h0===undefined){a.h0=hpx(a.x0,a.y0)+11;a.h1=hpx(a.x1,a.y1)+6;}const L=Math.hypot(a.x1-a.x0,a.y1-a.y0),at=f=>P(a.x0+(a.x1-a.x0)*f,a.y0+(a.y1-a.y0)*f,a.h0+(a.h1-a.h0)*f+Math.sin(f*PI)*L*(a.stone?.5:.24)),f=a.t/a.d,p=at(f);
+  if(a.stone){const b=at(Math.max(0,f-.12));c.strokeStyle='rgba(40,38,36,.25)';c.lineWidth=5*p.s;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(p.x,p.y);c.stroke();c.fillStyle='#24211e';c.beginPath();c.arc(p.x,p.y,4.4*p.s,0,TAU);c.fill();continue;}
+  const q=at(Math.min(1,f+.10));if(a.fire){c.strokeStyle='rgba(226,96,40,.35)';c.lineWidth=5*p.s;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();}c.strokeStyle=a.fire?'#d8421f':'rgba(26,23,20,.85)';c.lineWidth=Math.max(1,(a.fire?2.2:1.35)*p.s);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();}
+ // 据点大旗
+ FLAGS.length=0;const us=g.units.slice().sort((a,b)=>a.y-b.y);
+ for(const p of g.points){const q=P(p.x,p.y,hpx(p.x,p.y)),k=cl(q.s,.7,1.7),x=q.x,y=q.y,py=y-92*k,fw=22*k,fh=(16+16*[...p.name].length)*k,wv=Math.sin(NOW*2.6)*2*k;c.strokeStyle='rgba(238,230,208,.7)';c.lineWidth=4.6*k;c.beginPath();c.moveTo(x,y);c.lineTo(x,py-5*k);c.stroke();c.strokeStyle='#3a2a1c';c.lineWidth=2.6*k;c.stroke();
+  c.fillStyle=p.side===1?'#a8261c':'#274c68';c.beginPath();c.moveTo(x,py);c.quadraticCurveTo(x+fw*.5,py-wv,x+fw+wv*.5,py+wv*.5);c.lineTo(x+fw-wv*.5,py+fh+wv*.4);c.lineTo(x+fw*.5,py+fh-5*k);c.lineTo(x,py+fh);c.closePath();c.fill();c.strokeStyle='#d9b767';c.lineWidth=1.5*k;c.stroke();
+  c.fillStyle='#f8f2e2';c.font=(15*k).toFixed(1)+'px '+BRUSH;c.textAlign='center';c.textBaseline='middle';[...p.name].forEach((ch,j)=>c.fillText(ch,x+fw*.5,py+(13+j*16)*k));}
+ for(const u of us)flag3(c,u);
+ // 应声
+ c.textAlign='center';c.textBaseline='middle';for(const f of g.floats){const a=NOW-f.t0;if(a<0||!f.u.alive)continue;const u=f.u,q=P(u.x,u.y,hpx(u.x,u.y)),k=cl(Math.sqrt(q.s),.85,1.4),fy=q.y-30*q.s-54*k-a*22;c.globalAlpha=cl(1.5-a*1.6,0,1);c.font=((24+Math.min(a,.15)*40)*k).toFixed(1)+'px '+BRUSH;c.lineWidth=4;c.strokeStyle='rgba(240,233,214,.9)';c.strokeText(f.txt,q.x+4,fy);c.fillStyle=f.txt==='杀'||f.txt==='轰'?ZHU:INK;c.fillText(f.txt,q.x+4,fy);}
+ c.globalAlpha=1;if(g.floats.length)g.floats=g.floats.filter(f=>NOW-f.t0<1&&f.u.alive);
+ if(g.weather==='rain'){c.lineWidth=1;for(let l=0;l<2;l++){c.strokeStyle=l?'rgba(235,238,236,.30)':'rgba(29,30,34,.22)';c.beginPath();for(let i=0;i<90;i++){const px=((i*131.7+l*61+g.t*(200+l*90))%(W+80))-40,py=((i*71.3+i*i*3.1+g.t*(760+l*260))%(H+60))-30;c.moveTo(px,py);c.lineTo(px-6-l*2,py+18+l*9);}c.stroke();}}
+ if(g.windStr>1){c.strokeStyle='rgba(255,252,240,.28)';c.lineWidth=1.3;c.beginPath();const wx=Math.cos(g.wind),wy=Math.sin(g.wind)*.7;for(let i=0;i<20;i++){const s=(i*97.1+g.t*230)%(W+H),px=((i*173.3)%W)+wx*s-wx*(W+H)/2,py=((i*89.7)%H)+wy*s-wy*(W+H)/2;c.moveTo(px,py);c.quadraticCurveTo(px+wx*26-wy*5,py+wy*26+wx*5,px+wx*58,py+wy*58);}c.stroke();}
+ screenHints(c);
+ const now=performance.now();if(render3.last&&!g.paused)G3.pace(now-render3.last);render3.last=now;}
+function screenHints(c){
+ if(drag&&drag.mode==='box'&&drag.moved){c.fillStyle='rgba(179,38,30,.07)';c.fillRect(drag.sx,drag.sy,drag.x-drag.sx,drag.y-drag.sy);c.strokeStyle=ZHU;c.lineWidth=1.4;c.setLineDash([6,4]);c.strokeRect(drag.sx,drag.sy,drag.x-drag.sx,drag.y-drag.sy);c.setLineDash([]);}
+ const t=G.tacMode?tr(TAC[G.tacMode]+'：点选敌军',TAC[G.tacMode]+': pick an enemy'):G.fireMode?tr('火攻：点选林地或敌营','Fire attack: pick a forest or enemy camp'):'';
+ if(t){c.font='22px '+BRUSH;c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='rgba(240,233,214,.9)';c.strokeText(t,W/2,H-PANH-34);c.fillStyle=ZHU;c.fillText(t,W/2,H-PANH-34);}}
 const DYN=[];
 function render(){
+ if(G3)return render3();
  const zm=Math.max(.5,W/WW,H/(WH*K+260));if(cam.z<zm)cam.z=zm;
  const c=ctx,z=cam.z,g=G,vh=H/z/K;
  cam.x=cl(cam.x,0,Math.max(0,WW-W/z));cam.y=vh>WH+150?(WH-vh)/2-20:cl(cam.y,-130,WH-vh+20+120/z/K);
@@ -1225,14 +1846,14 @@ function render(){
   const hole=(wx,wy,rr,a)=>{const px=(wx-cam.x)*z*s,py=((wy-cam.y)*K-hpx(wx,wy))*z*s,r=rr*z*s;if(px<-r||py<-r||px>w+r||py>h+r)return;x.save();x.translate(px,py);x.scale(1,K);const gr=x.createRadialGradient(0,0,r*.15,0,0,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.restore();};
   for(const u of g.units)if(u.side===ME)hole(u.x,u.y,visionOf(u),.8);for(const[i]of g.fires){const p=cen(i);hole(p.x,p.y,130,.7);}
   c.drawImage(nc,0,0,W,H);}
- if(drag&&drag.mode==='box'&&drag.moved){c.strokeStyle=ZHU;c.lineWidth=1.2;c.setLineDash([5,4]);c.strokeRect(drag.sx,drag.sy,drag.x-drag.sx,drag.y-drag.sy);c.setLineDash([]);}
- if(g.tacMode){c.fillStyle=ZHU;c.font='20px '+BRUSH;c.textAlign='center';c.fillText(tr(TAC[g.tacMode]+'：点选敌军',TAC[g.tacMode]+': pick an enemy'),W/2,H-150);}
- if(g.fireMode){c.fillStyle=ZHU;c.font='20px '+BRUSH;c.textAlign='center';c.fillText(tr('火攻：点选林地或敌营','Fire attack: pick a forest or enemy camp'),W/2,H-150);}
+ screenHints(c);
 }
 function drawMini(){const c=mctx,g=G;c.clearRect(0,0,180,114);c.drawImage(g.mini,0,0);const s=180/WW;
  for(const p of g.points){c.fillStyle=p.side===1?ZHU:QING;c.fillRect(p.x*s-2,p.y*s-5,4,7);}
  for(const u of g.units){if(u.side!==ME&&!u.vis)continue;c.fillStyle=u.type==='liang'?ZHE:u.side===1?ZHU:QING;c.beginPath();c.arc(u.x*s,u.y*s,u.general?3.2:2.3,0,TAU);c.fill();}
- c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(cam.x*s,Math.max(0,cam.y)*s,W/cam.z*s,Math.min(WH,H/cam.z/K)*s);}
+ c.strokeStyle=INK;c.lineWidth=1;
+ if(G3){const q=[[0,0],[W,0],[W,H-VIEWSH*2],[0,H-VIEWSH*2]].map(p=>{const a=G3.unproject(p[0],p[1]);return[a.x*s,a.y*s];});c.strokeStyle=ZHU;c.lineWidth=1.4;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();return;}
+ c.strokeRect(cam.x*s,Math.max(0,cam.y)*s,W/cam.z*s,Math.min(WH,H/cam.z/K)*s);}
 
 /* ---------- 军报、兵法题句、界面 ---------- */
 function msg(t,kind,to){if(to===undefined&&CMDCTX)to=CMDCTX;
@@ -1245,6 +1866,21 @@ function quote(k){if(ACT!==ME){fx([3,k]);return;}if(!G||G.t-(G.qt[k]||-999)<75||
 function setWeather(w,wind,str){G.weather=w;if(wind!==undefined)G.wind=wind;G.windStr=str||1;if(w==='rain'){quote('rain');}if(w==='fog')quote('fog');}
 const WN_ZH={sun:'晴',rain:'雨',fog:'雾'},WN_EN={sun:'Clear',rain:'Rain',fog:'Fog'},WD_ZH=['西','西北','北','东北','东','东南','南','西南'],WD_EN=['W','NW','N','NE','E','SE','S','SW'];let WN=WN_ZH,WD=WD_ZH;
 let hudCache={};
+/* 手机：名册条、按需展开的命令栏。#game.mob 触屏布局，.land 横屏，.nosel 未选军阵 */
+function layoutMode(){if(window.__TEST)return;MOB=touchy||W<=720;const g=$('game').classList;g.toggle('mob',MOB);g.toggle('land',MOB&&W>H&&H<520);g.toggle('nosel',!(G&&selOK().length));
+ const r=$('roster').offsetHeight,c=$('cmd').offsetHeight;PANH=MOB?(g.contains('land')?r:r+c):c;VIEWSH=(MOB?r:c)/2;}
+const RCH=new Map();
+function roster(){if(window.__TEST||!MOB)return;const box=$('rlist'),us=G.units.filter(u=>u.side===ME&&!u.auto&&u.alive&&u.type!=='liang'),seen=new Set();
+ for(const u of us){seen.add(u.id);let r=RCH.get(u.id);
+  if(!r){const b=document.createElement('button');b.dataset.id=u.id;b.innerHTML='<b></b><s><i></i></s><s class="m"><i></i></s>';r={b,g:b.children[0],n:b.children[1].children[0],m:b.children[2].children[0],k:''};RCH.set(u.id,r);box.appendChild(b);}
+  const n=Math.round(cl(u.n/u.nMax,0,1)*100),m=Math.round(u.morale),st=u.state==='rout'?'rout':G.t-Math.max(u.lastHit||-99,u.lastAtk||-99)<2.5?'fight':'',sel=G.sel.includes(u),k=[n,m,st,sel,u.kind,EN()].join();
+  if(k!==r.k){r.k=k;r.g.textContent=u.general?u.side===1?'帅':'将':UT[u.kind].ch;r.n.style.width=n+'%';r.m.style.width=m+'%';r.b.className=(sel?'sel ':'')+st+(u.general?' gen':'')+(m<35?' low':'');r.b.setAttribute('aria-label',u.name+' '+Math.round(u.n));r.b.setAttribute('aria-pressed',sel);}}
+ for(const[id,r]of RCH)if(!seen.has(id)){r.b.remove();RCH.delete(id);}
+ $('bmulti').classList.toggle('on',multi);}
+function rosterTap(id){const u=G&&G.units.find(o=>o.id===id);if(!u||!u.alive||u.state==='rout')return;const had=G.sel.includes(u);
+ if(multi){if(had)G.sel=G.sel.filter(o=>o!==u);else G.sel=G.sel.concat(u);}else G.sel=[u];
+ if(!had){hail([u]);use('select');if(G.sel.length>1)use('multi');}if(!multi)glide(u.x,u.y);hudT=0;}
+const buzz=n=>{try{if(touchy&&navigator.vibrate)navigator.vibrate(n);}catch(e){}};
 function setH(id,html){if(hudCache[id]!==html){hudCache[id]=html;$(id).innerHTML=html;}}
 function hud(){
  const g=G,h=hourOf(),d=dark();
@@ -1260,8 +1896,9 @@ function hud(){
  else if(s.length===1){const u=s[0],t=tAtU(u);info='<b>'+u.name+'</b>　'+tr('兵 ','Men ')+Math.round(u.n)+'　'+tr('士气 ','Morale ')+Math.round(u.morale)+'　'+tr('体力 ','Stamina ')+Math.round(u.stam)+'　'+FM[u.fm].name+(UT[u.kind].weapon?'　'+UT[u.kind].weapon:'')+'　'+tr('地势 ','Height ')+elevOf(u)+(u.gear?'　'+GN[u.gear]:'')+(G.gap[tileIdx(u.x,u.y)]?'　<i>'+tr('隘口','Pass')+'</i>':'')+
   (u.hidden?'　<i>'+tr('伏','Ambush')+'</i>':u.hold?(u.holdT>RU.hold.dugTime?'　<i>'+tr('深沟高垒','Entrenched')+'</i>':'　<i>'+tr('镇守','Holding')+'</i>'):'')+(u.death?'　<i>'+tr('死战','Last stand')+'</i>':'')+'<br><small>'+TNAME[t]+(TNOTE[t]?tr('：',': ')+TNOTE[t]:'')+(G.gap[tileIdx(u.x,u.y)]?tr('　隘口：每阵至多 '+frontage(G.gap[tileIdx(u.x,u.y)])+' 人接战，大军施展不开','　Pass: at most '+frontage(G.gap[tileIdx(u.x,u.y)])+' men per unit can fight; large armies are cramped'):'')+'</small>';}
  else{let n=0;for(const u of s)n+=u.n;info=tr('<b>'+s.length+' 阵</b>　共 '+Math.round(n)+' 人','<b>'+s.length+' units</b>　'+Math.round(n)+' men');}
- setH('selinfo',info);
- const bs=$('btns').children;for(let i=0;i<bs.length;i++){const b=bs[i],c=b.dataset.c;let on=false;
+ if(MOB&&s.length===1){const u=s[0];info='<b>'+u.name+'</b> '+tr('兵','')+Math.round(u.n)+' '+tr('气','mor ')+Math.round(u.morale)+' '+tr('力','sta ')+Math.round(u.stam)+' · '+FM[u.fm].name+(u.gear?' · '+GN[u.gear]:'')+' · '+TNAME[tAtU(u)]+(u.hidden?' <i>'+tr('伏','Ambush')+'</i>':u.hold?' <i>'+tr('守','Hold')+'</i>':'')+(u.death?' <i>'+tr('死战','Last stand')+'</i>':'');}
+ setH('selinfo',info);if(!s.length&&MOB)closeSub();roster();layoutMode();
+ const bs=[...$('btns').children,...($('formmenu').children||[])];for(let i=0;i<bs.length;i++){const b=bs[i],c=b.dataset.c;let on=false;
   if(s.length){if(c==='hold')on=s.every(u=>u.hold);else if(c==='build')on=s.every(u=>u.build);else if(c==='siege')on=s.every(u=>u.gear||u.make);else if(c==='march')on=s.every(u=>u.march);else if(FM[c])on=s.every(u=>u.fm===c);}
   if(c==='fire')on=!!g.fireMode;if(c==='tac')on=!!g.tacMode||(s.length>0&&s.some(u=>u.man));b.classList.toggle('on',on);}
  setH('bsnd',D.snd?tr('有声','Sound'):tr('静音','Muted'));ambient();
@@ -1403,14 +2040,14 @@ function newGame(mi){
   weather:'sun',wind:0,windStr:1,grain:[null,null,null],gen:[null,null,null],hour0:M.hour0,hourLen:M.paceTime?M.hourLen*100/D.pace:M.hourLen,heat:0,events:[],evi:0,over:null,speed:1,paused:true,uid:1,
   stats:{kill:0,loss:0,surr:0},flags:{},used:{},rnd:rng32(M.seed),nameIdx:{},qt:{},qLast:-99,fireMode:false,ground:null,gctx:null};
  M.setup(G);G.events=M.events.slice().sort((a,b)=>a.t-b.t);
- computeElev();computeGap();for(const u of G.units)if(u.type!=='liang')G.s0[u.side]+=u.n;
+ multi=false;GLD=FLV=null;computeElev();computeGap();for(const u of G.units)if(u.type!=='liang')G.s0[u.side]+=u.n;
  for(const u of G.units)if(u.ai&&u.ai.mode==='guard'&&u.hold&&G.map[tileIdx(u.x,u.y)]===FOREST){u.holdT=10;u.hidden=true;}
  for(const u of G.units)if(u.side===1&&u.hold&&u.holdT>=10&&G.map[tileIdx(u.x,u.y)]===FOREST)u.hidden=true;
- paintGround();buildProps();hudCache={};try{$('quote').classList.remove('on');}catch(e){}
+ g3Init();paintGround();buildProps();g3Load();hudCache={};try{$('quote').classList.remove('on');}catch(e){}
  cam.z=W<700?.7:1;cam.x=M.cam[0]*TS-W/cam.z/2;cam.y=M.cam[1]*TS-H/cam.z/K/2;
 }
 function showBrief(mi,ed){
- fromEd=!!ed;newGame(mi);const M=G.M;$('title').hidden=true;$('game').hidden=false;resize();$('log').innerHTML='';
+ fromEd=!!ed;newGame(mi);const M=G.M;$('title').hidden=true;$('game').hidden=false;resize();$('log').innerHTML='';closeSub();if(MOB)$('obj').classList.add('shut');
  cam.x=M.cam[0]*TS-W/cam.z/2;cam.y=M.cam[1]*TS-H/cam.z/K/2;
  modal(briefHtml(M)+'<p class="role">'+tr('难度：'+diffLine()+'。可回卷首调整。','Difficulty: '+diffLine()+'. Adjust it on the title screen.')+'</p>',
   [[tr('开战','To Battle'),()=>{closeModal();G.paused=false;sfx('drums');}],[tr('兵法要览','Art of War Primer'),()=>showCodex(()=>showBriefAgain())],[exitName(),exitGame]]);
@@ -1441,16 +2078,19 @@ function buildTitle(){const box=$('mlist');box.innerHTML='';
  EMBED.filter(L=>!(L&&(L.first||L.pvp))).forEach(embedRow);
  LOCAL.forEach((L,i)=>{const M=mkMission(L);add(M,M.ord,false,()=>showBrief(mkMission(L)),()=>openEditor(L,i));});
  syncDiff();}
-function syncDiff(){for(const k of['force','might','wit','pace','vol']){$('d_'+k).value=D[k];}
+function syncDiff(){try{const b=$('g_3d'),c=$('g_2d');b.classList.toggle('on',D.gfx!==2&&!g3Bad);c.classList.toggle('on',D.gfx===2||g3Bad);b.disabled=g3Bad;}catch(e){}for(const k of['force','might','wit','pace','vol']){$('d_'+k).value=D[k];}
  $('o_force').textContent=D.force+'%';$('o_might').textContent=D.might+'%';$('o_wit').textContent=WIT[D.wit-1];$('o_pace').textContent=paceName(D.pace);$('o_vol').textContent=D.snd?D.vol+'%':tr('静音','muted');
  const bs=$('presets').children;for(let i=0;i<bs.length;i++){const p=PRESET[i];bs[i].classList.toggle('on',p.force===D.force&&p.might===D.might&&p.wit===D.wit&&p.pace===D.pace);}}
 
-function resize(){if(!cvEl)return;const r=cvEl.getBoundingClientRect();W=Math.max(200,r.width);H=Math.max(200,r.height);dpr=Math.min(2,window.devicePixelRatio||1);
+function resize(){if(!cvEl)return;const f=G&&W?focus():null,r=cvEl.getBoundingClientRect();W=Math.max(200,r.width);H=Math.max(200,r.height);if(f)lookAt(f.x,f.y);layoutMode();dpr=Math.min(2,window.devicePixelRatio||1);
  cvEl.width=W*dpr|0;cvEl.height=H*dpr|0;nc.width=Math.ceil(W/4);nc.height=Math.ceil(H/4);}
 function frame(ts){
  requestAnimationFrame(frame);if(!running||!G)return;
  const el=Math.min(.05,(ts-last)/1000||0);last=ts;
  const ps=520*el/cam.z;if(keys.ArrowLeft||keys.a)cam.x-=ps;if(keys.ArrowRight||keys.d)cam.x+=ps;if(keys.ArrowUp||keys.w)cam.y-=ps/K;if(keys.ArrowDown||keys.s)cam.y+=ps/K;NOW=ts/1000;
+ if(GLD){const f=focus(),k=1-Math.exp(-el*9),dx=GLD.x-f.x,dy=GLD.y-f.y;lookAt(f.x+dx*k,f.y+dy*k);if(Math.hypot(dx,dy)<3||(GLD.t=(GLD.t||0)+el)>1.2)GLD=null;}
+ if(FLV){cam.x-=FLV.x*el/cam.z;cam.y-=FLV.y*el/cam.z/K;const k=Math.exp(-el*5);FLV.x*=k;FLV.y*=k;if(Math.hypot(FLV.x,FLV.y)<12)FLV=null;}
+ if(drag&&drag.mode==='touch'&&!drag.moved&&performance.now()-drag.t0>380){drag.mode='box';drag.long=true;drag.shift=true;buzz(18);}
  NET.frameAt=performance.now();
  if(NET.role==='guest'&&G.pvp)guestTick(el);
  else if(!G.paused&&!G.over)for(let i=0;i<G.speed&&!G.over;i++)update(el);
@@ -1458,8 +2098,8 @@ function frame(ts){
  netHostTick(el);
  music(el);render();hudT-=el;if(hudT<=0){hudT=.2;hud();}miniT-=el;if(miniT<=0){miniT=.25;drawMini();}
 }
-const toWorld=(sx,sy)=>{const x=cl(cam.x+sx/cam.z,0,WW-1),v=cam.y*K+sy/cam.z;let y=v/K;for(let i=0;i<4;i++)y=cl((v+hpx(x,cl(y,0,WH-1)))/K,0,WH-1);return{x,y};};
-const scrOf=u=>({x:(u.x-cam.x)*cam.z,y:((u.y-cam.y)*K-hpx(u.x,u.y))*cam.z});
+const toWorld=(sx,sy)=>{if(G3)return G3.unproject(sx,sy);const x=cl(cam.x+sx/cam.z,0,WW-1),v=cam.y*K+sy/cam.z;let y=v/K;for(let i=0;i<4;i++)y=cl((v+hpx(x,cl(y,0,WH-1)))/K,0,WH-1);return{x,y};};
+const scrOf=u=>G3?G3.project(u.x,u.y,hpx(u.x,u.y)):({x:(u.x-cam.x)*cam.z,y:((u.y-cam.y)*K-hpx(u.x,u.y))*cam.z});
 function applyLang(){const e=EN();
  for(let i=0;i<TNAME.length;i++){TNAME[i]=e?TNAME_EN[i]:TNAME_ZH[i];TNOTE[i]=e?TNOTE_EN[i]:TNOTE_ZH[i];}
  Object.assign(GN,e?GN_EN:GN_ZH);Object.assign(TAC,e?TAC_EN:TAC_ZH);
@@ -1479,41 +2119,56 @@ function init(){
  try{document.fonts.load('600 30px "Cormorant Garamond"','Fire Hold');}catch(e){}
  try{document.fonts.load('30px "Ma Shan Zheng"','逐鹿长平丹水故关秦壁赵垒营西粮道戟盾弩骑帅将守伏溃死疾火攻');}catch(e){}
  const ptrs=new Map(),pos=e=>{const r=cvEl.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
- const pd=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
+ const two=()=>{const a=[...ptrs.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.max(20,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))};};
+ // 先认旗，再认阵；触屏未选军阵时放宽到三十余像素
+ const pick=(p,w,side)=>{const f=flagAt(p.x,p.y,side)||pickUnit(w.x,w.y,side);if(f||!touchy||(side===ME&&G.sel.length&&!multi))return f;let b=null,bd=34;for(const u of G.units){if(u.side!==side||!u.alive||(side!==ME&&!u.vis))continue;const q=scrOf(u),d=Math.hypot(q.x-p.x,q.y-12-p.y);if(d<bd){bd=d;b=u;}}return b;};
+ const mine=(p,w)=>{const u=pick(p,w,ME);return u&&!u.auto&&u.state!=='rout'?u:null;};
+ const aim=(p,w)=>{const e=pick(p,w,3-ME);return e?{x:e.x,y:e.y}:w;};
+ let lastTap={t:0,u:null};
+ const unlong=e=>{const ce=e.getCoalescedEvents?e.getCoalescedEvents()[0]:null;if(drag&&drag.long&&!drag.moved&&(ce||e).timeStamp-drag.ts<360){drag.mode='touch';drag.long=drag.shift=false;drag.t0=Infinity;}};   // 卡顿时帧会迟到，以事件时间戳为准：短按、快拖不算长按
  cvEl.addEventListener('contextmenu',e=>e.preventDefault());
- cvEl.addEventListener('pointerdown',e=>{if(!G||G.over)return;try{cvEl.setPointerCapture(e.pointerId);}catch(_){}const p=pos(e);ptrs.set(e.pointerId,p);touchy=e.pointerType!=='mouse';
-  if(ptrs.size===2){drag={mode:'pinch',d:pd(),z:cam.z};return;}
-  drag={mode:e.pointerType==='mouse'?(e.button===0?'box':e.button===2?'order':'pan'):'touch',sx:p.x,sy:p.y,x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,shift:e.shiftKey};});
+ cvEl.addEventListener('pointerdown',e=>{if(!G||G.over)return;try{cvEl.setPointerCapture(e.pointerId);}catch(_){}const p=pos(e);ptrs.set(e.pointerId,p);touchy=e.pointerType!=='mouse';GLD=FLV=null;
+  if(ptrs.size===2){drag=Object.assign({mode:'pinch'},two());return;}if(ptrs.size>2)return;
+  drag={mode:e.pointerType==='mouse'?(e.button===0?'box':e.button===2?'order':'pan'):'touch',sx:p.x,sy:p.y,x:p.x,y:p.y,vx:0,vy:0,lt:performance.now(),t0:performance.now(),ts:e.timeStamp,moved:false,shift:e.shiftKey};});
  cvEl.addEventListener('pointermove',e=>{if(!drag||!ptrs.has(e.pointerId))return;const p=pos(e);ptrs.set(e.pointerId,p);
-  if(drag.mode==='pinch'){if(ptrs.size===2)cam.z=cl(drag.z*pd()/drag.d,.45,1.6);return;}
-  drag.x=p.x;drag.y=p.y;if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>7)drag.moved=true;
-  if(drag.mode==='pan'||(drag.mode==='touch'&&drag.moved)){cam.x=drag.cx-(p.x-drag.sx)/cam.z;cam.y=drag.cy-(p.y-drag.sy)/cam.z/K;}});
+  if(drag.mode==='pinch'){if(ptrs.size===2){const q=two();grab(drag.x,drag.y,q.x,q.y,q.d/drag.d);Object.assign(drag,q);}return;}
+  unlong(e);const ox=drag.x,oy=drag.y;drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>(touchy?10:7))drag.moved=true;
+  if(drag.moved&&(drag.mode==='pan'||drag.mode==='touch')){grab(ox,oy,p.x,p.y,1);const t=performance.now(),dt=Math.max(8,t-drag.lt)/1000,k=.35;drag.vx+=((p.x-ox)/dt-drag.vx)*k;drag.vy+=((p.y-oy)/dt-drag.vy)*k;drag.lt=t;}});
  const up=e=>{if(!ptrs.has(e.pointerId))return;const prevSel=G?G.sel.slice():[];const p=pos(e);ptrs.delete(e.pointerId);if(!drag||!G)return;
-  if(drag.mode==='pinch'){if(ptrs.size===0)drag=null;return;}const d=drag;drag=null;const w=toWorld(p.x,p.y);
-  if(d.mode==='box'){if(!d.moved){if(G.tacMode)return tacAt(w);if(G.fireMode)return fireAt(w);const u=pickUnit(w.x,w.y,ME);
-    if(u&&!u.auto&&u.state!=='rout'){if(d.shift){const i=G.sel.indexOf(u);if(i>=0)G.sel.splice(i,1);else G.sel.push(u);}else G.sel=[u];}else if(!d.shift)G.sel=[];}
+  if(drag.mode==='pinch'){if(ptrs.size===1){const q=[...ptrs.values()][0];drag={mode:'touch',moved:true,sx:q.x,sy:q.y,x:q.x,y:q.y,vx:0,vy:0,lt:performance.now(),t0:performance.now()};}else if(!ptrs.size)drag=null;return;}if(ptrs.size)return;unlong(e);const d=drag;drag=null;const w=toWorld(p.x,p.y);
+  if(d.mode==='touch'&&d.moved){if(performance.now()-d.lt<60&&Math.hypot(d.vx,d.vy)>120)FLV={x:cl(d.vx,-2600,2600),y:cl(d.vy,-2600,2600)};return;}
+  if(d.mode==='box'){if(!d.moved){if(G.tacMode)return tacAt(aim(p,w));if(G.fireMode)return fireAt(w);const u=mine(p,w);
+    if(u){if(d.shift){const i=G.sel.indexOf(u);if(i>=0)G.sel.splice(i,1);else G.sel.push(u);}else G.sel=[u];}else if(!d.shift)G.sel=[];}
    else{const ax=Math.min(d.sx,p.x),ay=Math.min(d.sy,p.y),bx=Math.max(d.sx,p.x),by=Math.max(d.sy,p.y);
     const s=G.units.filter(u=>{if(u.side!==ME||u.auto||u.state==='rout')return false;const q=scrOf(u);return q.x>=ax&&q.x<=bx&&q.y>=ay-8&&q.y<=by+8;});G.sel=d.shift?[...new Set(G.sel.concat(s))]:s;}}
-  else if(d.mode==='order'){if(G.tacMode)tacAt(w);else if(G.fireMode)G.fireMode=false;else order(w.x,w.y);}
-  else if(d.mode==='touch'&&!d.moved){if(G.tacMode)return tacAt(w);if(G.fireMode)return fireAt(w);const u=pickUnit(w.x,w.y,ME);
-   if(u&&!u.auto&&u.state!=='rout'){if(G.sel.length===1&&G.sel[0]===u)G.sel=[];else if(G.sel.includes(u))G.sel=[u];else if(G.sel.length&&e.shiftKey)G.sel.push(u);else G.sel=[u];}
-   else if(G.sel.length)order(w.x,w.y);}
+  else if(d.mode==='order'){const a=aim(p,w);if(G.tacMode)tacAt(a);else if(G.fireMode)G.fireMode=false;else order(a.x,a.y);}
+  else if(d.mode==='touch'){if(G.tacMode){buzz(12);return tacAt(aim(p,w));}if(G.fireMode){buzz(12);return fireAt(w);}
+   const foe=G.sel.length?flagAt(p.x,p.y,3-ME):null,u=foe?null:mine(p,w),now=e.timeStamp;
+   if(u&&lastTap.u===u&&now-lastTap.t<340){G.sel=G.units.filter(o=>o.side===ME&&!o.auto&&o.kind===u.kind&&o.state!=='rout');lastTap.u=null;}
+   else if(u){lastTap={t:now,u};if(multi)G.sel=G.sel.includes(u)?G.sel.filter(o=>o!==u):G.sel.concat(u);else if(G.sel.length===1&&G.sel[0]===u)G.sel=[];else G.sel=[u];}
+   else if(G.sel.length){const a=aim(p,w);buzz(12);order(a.x,a.y);}}
   {const nw=G.sel.filter(u=>!prevSel.includes(u));if(nw.length)hail(nw);if(G.sel.length)use('select');if(G.sel.length>1)use('multi');}
   hudT=0;};
  cvEl.addEventListener('pointerup',up);cvEl.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;});
- cvEl.addEventListener('dblclick',e=>{if(!G)return;const p=pos(e),w=toWorld(p.x,p.y),u=pickUnit(w.x,w.y,ME);if(u&&!u.auto){G.sel=G.units.filter(o=>o.side===ME&&!o.auto&&o.kind===u.kind&&o.state!=='rout');hail(G.sel);use('select');if(G.sel.length>1)use('multi');}});
- cvEl.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),w=toWorld(p.x,p.y);cam.z=cl(cam.z*(e.deltaY<0?1.1:.91),.45,1.6);cam.x=w.x-p.x/cam.z;cam.y=w.y-(p.y/cam.z+hpx(w.x,w.y))/K;},{passive:false});
- const mj=e=>{if(!G)return;const r=miniEl.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*WW-W/cam.z/2;cam.y=(e.clientY-r.top)/r.height*WH-H/cam.z/K/2;};
+ cvEl.addEventListener('dblclick',e=>{if(!G||touchy)return;const p=pos(e),w=toWorld(p.x,p.y),u=pickUnit(w.x,w.y,ME);if(u&&!u.auto){G.sel=G.units.filter(o=>o.side===ME&&!o.auto&&o.kind===u.kind&&o.state!=='rout');hail(G.sel);use('select');if(G.sel.length>1)use('multi');}});
+ cvEl.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=pos(e);GLD=FLV=null;grab(p.x,p.y,p.x,p.y,e.deltaY<0?1.1:.91);},{passive:false});
+ const mj=e=>{if(!G)return;const r=miniEl.getBoundingClientRect();GLD=FLV=null;lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH);};
  miniEl.addEventListener('pointerdown',e=>{try{miniEl.setPointerCapture(e.pointerId);}catch(_){}mj(e);});miniEl.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mj(e);});
  $('btns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmd(b.dataset.c);hudT=0;}});
  $('tacmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmd(b.dataset.c);$('tacmenu').hidden=true;hudT=0;}});
  $('siegemenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmd(b.dataset.c);$('siegemenu').hidden=true;hudT=0;}});
+ $('formmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmd(b.dataset.c);$('formmenu').hidden=true;hudT=0;}});
+ $('roster').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.over)return;if(b.dataset.id)rosterTap(+b.dataset.id);else if(b.id==='bmulti'){multi=!multi;sfx('tick');if(multi)msg(tr('多选：逐一轻点军阵增减','Multi-select: tap units to add or remove them'),'',ME);}else{const s=selOK(),all=G.units.filter(u=>u.side===ME&&!u.auto&&u.alive&&u.state!=='rout');if(s.length===all.length)cmd('none');else cmd('all');}hudT=0;});
+ $('bnone').addEventListener('click',()=>{cmd('none');hudT=0;});
+ $('selinfo').addEventListener('click',()=>$('selinfo').classList.toggle('full'));
+ $('bmenu').addEventListener('click',()=>$('more').classList.toggle('open'));$('more').addEventListener('click',()=>$('more').classList.remove('open'));
  $('bpause').addEventListener('click',()=>{cmd('pause');hudT=0;});$('bspeed').addEventListener('click',()=>{cmd('speed');hudT=0;});
  $('bhelp').addEventListener('click',()=>{if(!G)return;G.wasP2=G.paused;showCodex();});
  $('bquit').addEventListener('click',()=>{if(!G)return;const was=G.paused;modal(tr('<h2>收兵</h2><p>此役尚未分胜负，确定离开？</p>','<h2>Withdraw</h2><p>The battle is not yet decided. Leave the field?</p>'),[[tr('继续作战','Keep Fighting'),()=>{closeModal();G.paused=was;}],[tr('军令与献策','Orders & Counsel'),showBriefAgain],[exitName(),exitGame]]);});
  $('bcodex').addEventListener('click',()=>showCodex());
  try{$('blang').addEventListener('click',()=>{setLang(EN()?'zh':'en');sfx('tick');});}catch(e){}
  for(const k of['force','might','wit','pace','vol'])$('d_'+k).addEventListener('input',e=>{D[k]=+e.target.value;if(k==='vol'){D.snd=D.vol>0;audio();if(SND.master)SND.master.gain.value=D.vol/100;sfx('pluck');}saveD();syncDiff();});
+ try{for(const[id,v]of[['g_3d',3],['g_2d',2]])$(id).addEventListener('click',()=>{D.gfx=v;saveD();syncDiff();sfx('tick');});}catch(e){}
  $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(D,PRESET[+b.dataset.p]);saveD();syncDiff();sfx('tick');});
  $('bsnd').addEventListener('click',()=>{D.snd=!D.snd;if(D.snd&&D.vol===0)D.vol=70;saveD();if(D.snd){audio();if(SND.master)SND.master.gain.value=D.vol/100;sfx('pluck');}else ambient();hudT=0;});
  $('bobj').addEventListener('click',()=>$('obj').classList.toggle('shut'));
@@ -1926,13 +2581,16 @@ function act(name,args){if(!G||G.over)return;
  execCmd(ME,G.sel,name,args);}
 function order(wx,wy){act('order',[wx,wy]);}
 function fireAt(w){G.fireMode=false;act('fire',[w.x,w.y]);}
+const closeSub=()=>{for(const k of['tacmenu','siegemenu','formmenu'])$(k).hidden=true;};
 function cmd(c){
- if(!G||G.over)return;sfx('tick');
+ if(!G||G.over)return;sfx('tick');if(c==='back')return;
+ if(c==='form'){const h=$('formmenu').hidden;closeSub();$('formmenu').hidden=!h;return;}
+ if(c==='none'){G.sel=[];G.tacMode=null;G.fireMode=false;closeSub();return;}
  if(c==='all'){const pv=G.sel;G.sel=G.units.filter(u=>u.side===ME&&!u.auto&&u.alive&&u.state!=='rout');hail(G.sel.filter(u=>!pv.includes(u)));use('all');if(G.sel.length>1)use('multi');return;}
  if(c==='pause'){if(G.pvp){msg(tr('联机对战不能暂停','Online games cannot be paused'),'',ME);return;}G.paused=!G.paused;return;}
  if(c==='speed'){if(G.pvp){msg(tr('联机对战不能快进','Online games cannot be sped up'),'',ME);return;}G.speed=G.speed===1?2:1;return;}
- if(c==='siege'){$('siegemenu').hidden=!$('siegemenu').hidden;$('tacmenu').hidden=true;return;}
- if(c==='tac'){if(G.tacMode){G.tacMode=null;return;}$('tacmenu').hidden=!$('tacmenu').hidden;$('siegemenu').hidden=true;return;}
+ if(c==='siege'){const h=$('siegemenu').hidden;closeSub();$('siegemenu').hidden=!h;return;}
+ if(c==='tac'){if(G.tacMode){G.tacMode=null;return;}const h=$('tacmenu').hidden;closeSub();$('tacmenu').hidden=!h;return;}
  if(!selOK().length){msg(tr('先点选我军军阵','Select one of your units first'),'',ME);return;}
  if(TAC[c]){G.tacMode=c;G.fireMode=false;msg(tr(TAC[c]+'：'+(touchy?'轻点':'点选')+'要合击的敌军',TAC[c]+': '+(touchy?'tap':'click')+' the enemy to strike'),'',ME);return;}
  if(c==='fire'){G.fireMode=!G.fireMode;if(G.fireMode)msg(tr('点选林地或敌营，发火箭','Click a forest or enemy camp to loose fire arrows'),'',ME);return;}
@@ -2131,6 +2789,7 @@ function netInit(){
 
 if(typeof window!=='undefined'&&window.__TEST)window.__CP={RT:{FM,FMC,SPD,setRules,RULES0,get RU(){return RU;},TNAME_ZH,UT_ZH,frontage,meleeMult,rangedMult,rangeOf,rangeTo,spdF,findPath,spawn,elevOf,visionOf,setWeather,get FLK(){return FLK;}},setLang,briefHtml,mt,endGame,buildTitle,applyLang,get LANG(){return LANG;},newGame,update,render,hud,drawMini,MISSIONS,fireAt,get G(){return G;},init,cmd,order,tactic,netHost,netJoin,rtcHost,rtcJoin,rtcAccept,packSdp,unpackSdp,netHostTick,guestTick,netRetry,NET,act,pvpMaps,mkPvp,startPvp,get ME(){return ME;},mkMission,checkLevel,captureBuiltin,levelOut,edLoad,blankLevel,terrainOf,UT,CT,setRun(){running=true;}};
 else init();
+if(typeof location!=='undefined'&&location.hash==='#dbg')window.__ZL={get G(){return G;},cam,plane,scr:scrOf,lookAt,hail,render,volley,setWeather,startFire,get G3(){return G3;}};
 })();
 
 </script>

@@ -681,7 +681,7 @@
   ],
   "tips": [
    "电脑：左键点选、拖框多选，右键行军或进攻；方向键或 WASD 移动视野，滚轮缩放，中键拖动画面，点小地图可跳转。",
-   "手机：轻点军阵选中，轻点地面行军，轻点敌阵进攻；单指拖动画面，双指缩放。",
+   "手机：轻点军阵或下方名册牌选中，轻点地面行军，轻点敌阵进攻；双击选同种，长按再拖为框选；单指拖动画面，双指缩放。",
    "兵种相克：戟克骑，骑克弩，盾克戟与弩。骑兵行军最快，但撞上戟兵吃亏。",
    "其余号令：镇守 G（就地固守，久守成深沟高垒）、止步 X、急行 R（快但耗体力）、分兵 F、合兵 C、筑楼 B、攻城器 E。空格暂停，可随时暂停再下令。",
    "左上角军令一课一勾。忘了要领，可点“收兵”→“军令与献策”重看这些献策。"
@@ -849,10 +849,10 @@
     "t": 0.6,
     "do": "lesson",
     "title": "第一课　行军",
-    "text": "此为讲武校场。先学行军。\n电脑：左键点选一阵，右键点地面，军阵即开往该处。\n手机：轻点军阵选中，再轻点地面。\n视野：方向键或 WASD 移动，滚轮缩放（手机单指拖动、双指缩放），点右下小地图可跳转。\n令“前军”（戟兵）开到东面“将台”旗下。",
+    "text": "此为讲武校场。先学行军。\n电脑：左键点选一阵，右键点地面，军阵即开往该处。\n手机：轻点军阵（或下方名册牌）选中，再轻点地面。\n视野：方向键或 WASD 移动，滚轮缩放（手机单指拖动、双指缩放），点小地图可跳转。\n令“前军”（戟兵）开到东面“将台”旗下。",
     "ok": "领命",
     "title_en": "Lesson 1 · Marching",
-    "text_en": "This is the drill ground. First, learn to march.\nMouse: left-click a unit to select it, then right-click the ground and it marches there.\nTouch: tap a unit to select it, then tap the ground.\nView: arrow keys or WASD to pan, mouse wheel to zoom (on touch, drag with one finger and pinch). Click the minimap at bottom-right to jump.\nMarch the Vanguard (halberdiers) to the Command Platform flag (将台) to the east.",
+    "text_en": "This is the drill ground. First, learn to march.\nMouse: left-click a unit to select it, then right-click the ground and it marches there.\nTouch: tap a unit (or its tile in the roster below) to select it, then tap the ground.\nView: arrow keys or WASD to pan, mouse wheel to zoom (on touch, drag with one finger and pinch). Click the minimap at bottom-right to jump.\nMarch the Vanguard (halberdiers) to the Command Platform flag (将台) to the east.",
     "ok_en": "Understood"
    }
   ],
@@ -909,7 +909,7 @@
      {
       "do": "lesson",
       "title": "第三课　四阵",
-      "text": "阵者，兵之形也。选中军阵，按数字键或下方按钮变阵：\n1 方阵：攻守平均，常备之阵，锋矢冲来也能稳住。\n2 锋矢阵：攻击加三成、行军更快，但防御减弱；冲阵破敌用之，最克雁行阵，撞上圆阵则钝。\n3 圆阵：防御加四成，不惧侧背夹击，但行动迟缓；被围或待援时用之。\n4 雁行阵：箭矢杀伤加三成、射程更远；弩手专用之阵。\n选中全军，四阵各变一次。",
+      "text": "阵者，兵之形也。选中军阵，按数字键或下方按钮变阵（手机：先点“阵形”）：\n1 方阵：攻守平均，常备之阵，锋矢冲来也能稳住。\n2 锋矢阵：攻击加三成、行军更快，但防御减弱；冲阵破敌用之，最克雁行阵，撞上圆阵则钝。\n3 圆阵：防御加四成，不惧侧背夹击，但行动迟缓；被围或待援时用之。\n4 雁行阵：箭矢杀伤加三成、射程更远；弩手专用之阵。\n选中全军，四阵各变一次。",
       "ok": "领命",
       "title_en": "Lesson 3 · The Four Formations",
       "text_en": "Formation is the shape of an army. Select units and press a number key or the buttons below:\n1 Square: balanced attack and defence; the standard formation, steady even against an Arrowhead charge.\n2 Arrowhead: +30% attack and faster marching, but weaker defence. Use it to smash enemy lines; it crushes the Wild Goose but blunts itself on a Circle.\n3 Circle: +40% defence and immune to flank and rear attacks, but slow. Use it when surrounded or waiting for help.\n4 Wild Goose: +30% missile damage and longer range — the crossbowmen's formation.\nSelect the whole army and try each of the four formations once.",
@@ -1183,7 +1183,7 @@
    ],
    "tips": [
     "Mouse: left-click to select, drag a box for several, right-click to march or attack. Arrow keys or WASD pan the view, wheel zooms, middle-drag pans, click the minimap to jump.",
-    "Touch: tap a unit to select, tap ground to march, tap an enemy to attack; drag with one finger to pan, pinch to zoom.",
+    "Touch: tap a unit or its roster tile to select, tap ground to march, tap an enemy to attack; double-tap for all of a kind, hold and drag to box-select; drag with one finger to pan, pinch to zoom.",
     "Unit counters: halberdiers beat cavalry, cavalry beat crossbowmen, shieldmen beat halberdiers and crossbowmen. Cavalry are fastest but lose against halberds.",
     "Other orders: Hold G (stand fast; hold long enough to entrench), Stop X, Force March R (fast but tiring), Split F, Merge C, Tower B, Siege E. Space pauses — you can always pause and give orders.",
     "The orders list at top-left ticks off each lesson. Forgot something? Press Withdraw → Orders & Counsel to read these tips again."
